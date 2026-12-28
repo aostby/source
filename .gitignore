@@ -406,3 +406,6 @@ FodyWeavers.xsd
 # Lokalt oppsett for Claude-utvidelsen i Visual Studio (maskinspesifikke stier og skript)
 .claude/
 .mcp.json
+
+# Local clones used for building
+/_build/

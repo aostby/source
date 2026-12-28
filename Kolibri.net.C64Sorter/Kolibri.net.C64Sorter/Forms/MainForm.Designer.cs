@@ -1,6 +1,4 @@
-﻿
-
-namespace Kolibri.net.C64Sorter
+﻿namespace Kolibri.net.C64Sorter
 {
     partial class MainForm
     {
@@ -95,6 +93,7 @@ namespace Kolibri.net.C64Sorter
             toolStripMenuItem2 = new ToolStripMenuItem();
             commandToolStripMenuItem = new ToolStripMenuItem();
             scriptToolStripMenuItem = new ToolStripMenuItem();
+            savedScriptsToolStripMenuItem = new ToolStripMenuItem();
             toolStripMenuItemTools = new ToolStripMenuItem();
             windowsToolStripMenuItem = new ToolStripMenuItem();
             cascadeWindowsToolStripMenuItem = new ToolStripMenuItem();
@@ -105,6 +104,7 @@ namespace Kolibri.net.C64Sorter
             aboutToolStripMenuItem = new ToolStripMenuItem();
             aboutC64SorterToolStripMenuItem = new ToolStripMenuItem();
             linksToolStripMenuItem = new ToolStripMenuItem();
+            editLinksToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1 = new ToolStrip();
             toolStripStatusLabelStatus = new ToolStripLabel();
             setExternalFTPAddressToolStripMenuItem = new ToolStripMenuItem();
@@ -529,10 +529,11 @@ namespace Kolibri.net.C64Sorter
             // 
             // toolStripMenuItem2
             // 
-            toolStripMenuItem2.DropDownItems.AddRange(new ToolStripItem[] { commandToolStripMenuItem, scriptToolStripMenuItem });
+            toolStripMenuItem2.DropDownItems.AddRange(new ToolStripItem[] { commandToolStripMenuItem, scriptToolStripMenuItem, savedScriptsToolStripMenuItem });
             toolStripMenuItem2.Name = "toolStripMenuItem2";
             toolStripMenuItem2.Size = new Size(105, 20);
             toolStripMenuItem2.Text = "Send Command";
+            toolStripMenuItem2.DropDownOpening += toolStripMenuItem2_DropDownOpening;
             // 
             // commandToolStripMenuItem
             // 
@@ -547,6 +548,12 @@ namespace Kolibri.net.C64Sorter
             scriptToolStripMenuItem.Size = new Size(140, 22);
             scriptToolStripMenuItem.Text = "Script";
             scriptToolStripMenuItem.Click += commandToolStripMenuItem_Click;
+            // 
+            // savedScriptsToolStripMenuItem
+            // 
+            savedScriptsToolStripMenuItem.Name = "savedScriptsToolStripMenuItem";
+            savedScriptsToolStripMenuItem.Size = new Size(140, 22);
+            savedScriptsToolStripMenuItem.Text = "Saved scripts";
             // 
             // toolStripMenuItemTools
             // 
@@ -613,10 +620,18 @@ namespace Kolibri.net.C64Sorter
             // 
             // linksToolStripMenuItem
             // 
+            linksToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { editLinksToolStripMenuItem });
             linksToolStripMenuItem.Name = "linksToolStripMenuItem";
             linksToolStripMenuItem.Size = new Size(161, 22);
             linksToolStripMenuItem.Text = "Links";
             linksToolStripMenuItem.Click += linksToolStripMenuItem_Click;
+            // 
+            // editLinksToolStripMenuItem
+            // 
+            editLinksToolStripMenuItem.Name = "editLinksToolStripMenuItem";
+            editLinksToolStripMenuItem.Size = new Size(161, 22);
+            editLinksToolStripMenuItem.Text = "Edit links...";
+            editLinksToolStripMenuItem.Click += editLinksToolStripMenuItem_Click;
             // 
             // toolStrip1
             // 
@@ -713,6 +728,7 @@ namespace Kolibri.net.C64Sorter
         private ToolStripMenuItem sIDToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator6;
         private ToolStripMenuItem linksToolStripMenuItem;
+        private ToolStripMenuItem editLinksToolStripMenuItem;
         private ToolStripMenuItem toolStripMenuItem3;
         private ToolStripMenuItem volumeToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator7;
@@ -725,6 +741,7 @@ namespace Kolibri.net.C64Sorter
         private ToolStripMenuItem toolStripMenuItem2;
         private ToolStripMenuItem commandToolStripMenuItem;
         private ToolStripMenuItem scriptToolStripMenuItem;
+        private ToolStripMenuItem savedScriptsToolStripMenuItem;
         private ToolStripMenuItem mountToolStripMenuItem;
         private ToolStripMenuItem d64OrG64OrD81OrD71OrG71ToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator10;

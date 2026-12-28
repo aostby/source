@@ -10,7 +10,7 @@
     <ApplicationIcon>commodore_watermark.ico</ApplicationIcon>
 
     <Version Condition="'$(RELEASE_VERSION)' != ''">$(RELEASE_VERSION)</Version>
-    <VersionPrefix Condition="'$(RELEASE_VERSION)' == ''">3.15.1</VersionPrefix>
+    <VersionPrefix Condition="'$(RELEASE_VERSION)' == ''">3.16</VersionPrefix>
     <VersionSuffix Condition="'$(RELEASE_VERSION)' == ''">$([System.DateTime]::UtcNow.ToString(`yyyyMMdd-HHmm`))</VersionSuffix>
  
     <AssemblyName>$(MSBuildProjectName)-$(VersionPrefix)</AssemblyName>
@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <Content Include="commodore_watermark.ico" />
+    <EmbeddedResource Include="Resources\links.rss" LogicalName="links.rss" />
+    <EmbeddedResource Include="Resources\Script_*.txt" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -98,7 +100,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Resources\links.rss">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\mod.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -109,14 +111,8 @@
     <None Update="Resources\prg.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="Resources\Script_Poke_KeyboardTest.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Resources\Script_Poke_sound.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Resources\Scrip_Poke_count.txt">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    <None Update="Resources\Script_*.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\sid.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -128,7 +124,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Resources\tools.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Update="Resources\unknown.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
