@@ -8,6 +8,12 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Resources\redsortpictures.ico</ApplicationIcon>
+
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <DeleteExistingFiles>true</DeleteExistingFiles>
+    
   </PropertyGroup>
 
   <ItemGroup>
