@@ -4,6 +4,7 @@ using Kolibri.net.C64Sorter.Controllers;
 using Kolibri.net.C64Sorter.Entities;
 using Kolibri.net.C64Sorter.Forms;
 using Kolibri.net.Common.FormUtilities.Forms;
+using Kolibri.net.Common.Images;
 using Kolibri.net.Common.Utilities;
 using Kolibri.net.Common.Utilities.Extensions;
 using Newtonsoft.Json;
@@ -24,6 +25,7 @@ namespace Kolibri.net.C64Sorter
         private DirectoryInfo _sSelectedFolder = new DirectoryInfo(Application.StartupPath);
         private string _searchText = string.Empty;
         private Controllers.UltmateEliteClient _client = null;
+        private Form? _linksForm = null;
 
         public MainForm()
         {
@@ -71,6 +73,19 @@ namespace Kolibri.net.C64Sorter
 
             try
             {
+                LinksFile.EnsureExists();
+            }
+            catch (Exception ex) { SetStatusLabel($"Could not create {LinksFile.FilePath}: {ex.Message}"); }
+
+            try
+            {
+                ScriptFiles.EnsureExists();
+            }
+            catch (Exception ex) { SetStatusLabel($"Could not create the scripts in {ScriptFiles.FolderPath}: {ex.Message}"); }
+            InitScriptsMenu();
+
+            try
+            {
                 InitToolsMenu();
             }
             catch (Exception ex)
@@ -89,29 +104,33 @@ namespace Kolibri.net.C64Sorter
             List<FileItemDetail> items = new List<FileItemDetail>();
             try
             {
-
-                // Read the JSON file content
-                string jsonString = File.ReadAllText(Path.Combine(UltmateEliteClient.ResourcesPath.FullName, "tools.json"));
-                toolStripMenuItemTools.Visible = true;
-
-                items = JsonConvert.DeserializeObject<List<FileItemDetail>>(jsonString);
-
+                ToolsFile.EnsureExists();
+                items = ToolsFile.Load();
             }
-            catch (Exception ex) { toolStripMenuItemTools.Visible = false; }
+            catch (Exception ex) { SetStatusLabel($"Could not read {ToolsFile.FilePath}: {ex.Message}"); }
 
             foreach (var item in items)
             {
                 if (File.Exists($"{item.FullPath}"))
+                {
                     try
                     {
-                        item.Icon = Icon.ExtractAssociatedIcon(item.FullPath).ToBitmap();
+                        item.Icon = Icons.ExtractAssociatedIcon(item.FullPath).ToBitmap();
                     }
                     catch (Exception)
-                    { }
+                    {
+                        item.Icon = Icons.GetMessageBoxIcon(MessageBoxIcon.Warning).ToBitmap();// SystemIcons.Error.ToBitmap();  
+                    }
+                }
+                else
+                {
+                    item.Icon = SystemIcons.Warning.ToBitmap();
+                }
                 ToolStripMenuItem tmi = new ToolStripMenuItem()
                 {
                     ToolTipText = $"{item.Description}",
                     Image = item.Icon ?? null,
+                    BackColor = File.Exists(item.FullPath) ? Color.White : Color.LightSalmon,
                     Text = item.Name,
                     Tag = item.FullPath
                 };
@@ -119,6 +138,43 @@ namespace Kolibri.net.C64Sorter
                 tmi.Click += toolsMenuItem_Click;
                 toolStripMenuItemTools.DropDownItems.Add(tmi);
             }
+
+            if (toolStripMenuItemTools.HasDropDownItems)
+                toolStripMenuItemTools.DropDownItems.Add(new ToolStripSeparator());
+            toolStripMenuItemTools.DropDownItems.Add("Edit tools...", null, editToolsMenuItem_Click);
+        }
+
+        private void editToolsMenuItem_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                if (ActivateExisting<EditTools>())
+                    return;
+
+                var form = new EditTools();
+                form.MdiParent = this;
+                form.Saved += (s, args) => InitToolsMenu();
+                form.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, ex.GetType().Name);
+            }
+        }
+
+        /// <summary>
+        /// Henter frem vinduet hvis det alt er åpent. To redigeringsvinduer kunne overskrevet hverandres endringer.
+        /// </summary>
+        private bool ActivateExisting<T>() where T : Form
+        {
+            var form = MdiChildren.OfType<T>().FirstOrDefault();
+            if (form == null)
+                return false;
+
+            if (form.WindowState == FormWindowState.Minimized)
+                form.WindowState = FormWindowState.Normal;
+            form.Activate();
+            return true;
         }
 
         public void SetStatusLabel(string statusText)
@@ -606,6 +662,8 @@ namespace Kolibri.net.C64Sorter
         private void toolStripMenuItemHostname_Click(object sender, EventArgs e)
         {
             string filename = UltmateEliteClient.AppsettingsPath.FullName;
+            if(!UltmateEliteClient.AppsettingsPath.Directory.Exists) UltmateEliteClient.AppsettingsPath.Directory.Create();
+
             try
             {
                 UE2LogOn logon = GetLogonSettings(filename);
@@ -691,7 +749,7 @@ namespace Kolibri.net.C64Sorter
         private void browseLocalFilesToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
-            {
+            {if (!Directory.Exists(Controllers.UltmateEliteClient.ResourcesPath.FullName)) Directory.CreateDirectory(Controllers.UltmateEliteClient.ResourcesPath.FullName);
                 if (sender.Equals(toolStripMenuItemOpenResoursesfolder))
                 { FileUtilities.OpenWindowsExplorer(Controllers.UltmateEliteClient.ResourcesPath.FullName); }
                 else
@@ -759,18 +817,50 @@ namespace Kolibri.net.C64Sorter
 
         private void linksToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            // Menyen lukkes ikke av seg selv når punktet har et underpunkt
+            aboutToolStripMenuItem.HideDropDown();
+            ShowLinks();
+        }
+
+        private void ShowLinks()
+        {
             try
             {
-                FileInfo info = new FileInfo(@".\Resources\links.rss");
-
-                var rssfeed = File.ReadAllText(info.FullName);
-                Form form = new Kolibri.net.Common.FormUtilities.Forms.RSSForm(info.FullName);
-                form.MdiParent = this;
-                form.Show();
+                LinksFile.EnsureExists();
+                _linksForm = new Kolibri.net.Common.FormUtilities.Forms.RSSForm(LinksFile.FilePath);
+                _linksForm.MdiParent = this;
+                _linksForm.Show();
             }
             catch (Exception ex)
             {
                 SetStatusLabel(ex.Message);
+            }
+        }
+
+        private void editLinksToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (ActivateExisting<EditLinks>())
+                    return;
+
+                LinksFile.EnsureExists();
+                var form = new EditLinks();
+                form.MdiParent = this;
+                form.Saved += (s, args) =>
+                {
+                    // Er Links-vinduet åpent, åpnes det på nytt med de nye lenkene
+                    if (_linksForm != null && !_linksForm.IsDisposed)
+                    {
+                        _linksForm.Close();
+                        ShowLinks();
+                    }
+                };
+                form.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, ex.GetType().Name);
             }
         }
 
@@ -1022,6 +1112,46 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
             }
         }
 
+        /// <summary>
+        /// Leser scriptene på nytt hver gang Send Command åpnes, slik at nye filer kommer med uten omstart.
+        /// </summary>
+        private void toolStripMenuItem2_DropDownOpening(object sender, EventArgs e)
+        {
+            InitScriptsMenu();
+        }
+
+        private void InitScriptsMenu()
+        {
+            var root = savedScriptsToolStripMenuItem.DropDownItems;
+            root.Clear();
+            try
+            {
+                var groups = new Dictionary<string, ToolStripMenuItem>(StringComparer.OrdinalIgnoreCase);
+                foreach (FileInfo file in ScriptFiles.GetFiles())
+                {
+                    var (group, name) = ScriptFiles.GetMenuText(file);
+                    var target = root;
+                    if (group.Length > 0)
+                    {
+                        if (!groups.TryGetValue(group, out ToolStripMenuItem? groupItem))
+                        {
+                            groupItem = new ToolStripMenuItem(group.Replace("&", "&&"));
+                            groups[group] = groupItem;
+                            root.Add(groupItem);
+                        }
+                        target = groupItem.DropDownItems;
+                    }
+                    target.Add(new ToolStripMenuItem(name.Replace("&", "&&"), null, commandToolStripMenuItem_Click)
+                    {
+                        Tag = file,
+                        ToolTipText = file.Name
+                    });
+                }
+            }
+            catch (Exception ex) { SetStatusLabel($"Could not read the scripts: {ex.Message}"); }
+            savedScriptsToolStripMenuItem.Enabled = root.Count > 0;
+        }
+
         private async void commandToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
@@ -1032,8 +1162,11 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
                 {
                     res = InputDialogs.InputBox($"Send a command to {_ue2logon.Hostname} (no PETSCII)", "Command to send (run, load, poke etc.)", ref script);
                 }
-                else if (sender.Equals(scriptToolStripMenuItem))
+                else if (sender is ToolStripMenuItem item && (item == scriptToolStripMenuItem || item.Tag is FileInfo))
                 {
+                    // Et lagret script vises i formen først, slik at det kan endres før det sendes
+                    if (item.Tag is FileInfo file)
+                        script = ScriptFiles.Read(file);
                     res = InputDialogs.InputRichTextBox($"Send a script to {_ue2logon.Hostname} (no PETSCII or special commands)", "Command to send (10 print MyName 20 Goto 10; etc.)", ref script);
                 }
                 if (res == DialogResult.OK)
@@ -1041,11 +1174,7 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
 
                     using (Controllers.UltmateEliteClient client = new UltmateEliteClient(_ue2logon.Hostname))
                     {
-                        foreach (var line in script.Split(Environment.NewLine))
-                        {
-                            var test = await client.SendCommand(line);
-                            Thread.Sleep(100);
-                        }
+                        await client.SendScript(script);
                         client.Dispose();
                     }
                 }

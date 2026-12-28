@@ -16,6 +16,9 @@ namespace Kolibri.net.C64Sorter.Controllers
     public class UltmateEliteClient : IDisposable
     {
         private readonly HttpClient _httpClient;
+        private TcpClient? _keyboardSocket;
+        private bool _noKeyboardUrl;
+        private bool _sendingScript;
         private string _clientName;
         public string ClientName { get { return _clientName; } }
 
@@ -137,11 +140,12 @@ namespace Kolibri.net.C64Sorter.Controllers
                 var result = await client.PutAsync(keyboardUrl, null);
                 if (!result.IsSuccessStatusCode)
                 {
-                    SendCommandAsBytes(runCmd, ipAddress);
+                    try { await SendCommandAsBytes(runCmd, ipAddress); }
+                    finally { CloseKeyboard(); }
                 }
             }
         }
-        private void SendCommandAsBytes(string command, string ipAddress)
+        private async Task SendCommandAsBytes(string command, string ipAddress)
         {
             Config config = new Config() { Hostname = ipAddress };
             String text = command.ToUpper();
@@ -152,67 +156,39 @@ namespace Kolibri.net.C64Sorter.Controllers
 
             do
             {
-                SendCommandAsBytes(config, SocketCommand.SOCKET_CMD_KEYB, data.Skip(startIndex).Take(count).ToArray(), false);
+                byte[] part = data.Skip(startIndex).Take(count).ToArray();
+                await SendToKeyboard(config, part);
+                // Ultimate overskriver bufferen, så C64 må få tid til å lese den. En hel linje tar lengst tid
+                await Task.Delay(part.Contains((byte)'\r') ? 250 : 60);
                 startIndex += count;
             }
             while (startIndex < data.Length);
 
         }
-        private static byte[] SendCommandAsBytes(Config config, SocketCommand Command, byte[] data, bool WaitReply)
+
+        /// <summary>
+        /// Bruker samme forbindelse for alle delene. Ultimate har plass til få forbindelser og stopper hvis hver del får sin egen.
+        /// </summary>
+        private async Task SendToKeyboard(Config config, byte[] data)
         {
-            String hostname = config.Hostname;
-            int port = config.Port;
-
-            // Create a TCP/IP  socket.  
-            Socket sender = new Socket(SocketType.Stream, ProtocolType.Tcp);
-
-            if (data == null) data = new byte[0];
-            byte[] reply = null;
-
-            // Connect the socket to the remote endpoint. Catch any errors.  
-            try
+            if (_keyboardSocket == null)
             {
-                // sender.Connect(hostname, port);  Timeout controlled by OS - too long
-
-                // Connect using a timeout
-                IAsyncResult result = sender.BeginConnect(hostname, port, null, null);
-                bool success = result.AsyncWaitHandle.WaitOne(SOCKET_TIMEOUT, true);
-
-                if (sender.Connected)
+                var socket = new TcpClient { NoDelay = true };
+                try
                 {
-                    sender.EndConnect(result);
+                    using var timeout = new CancellationTokenSource(SOCKET_TIMEOUT);
+                    await socket.ConnectAsync(config.Hostname, config.Port, timeout.Token);
                 }
-                else
+                catch (Exception ex)
                 {
-                    sender.Close();
-                    throw new ApplicationException("Failed to connect - Check IP Address.");
+                    socket.Dispose();
+                    throw new Exception("Ultimate64: Cannot send command: " + (ex is OperationCanceledException ? "Failed to connect - Check IP Address." : ex.Message));
                 }
-
-                byte[] tosend = new byte[4 + data.Length];
-                tosend[0] = Utilities.GetLowByte((UInt16)Command);
-                tosend[1] = Utilities.GetHighByte((UInt16)Command);
-                tosend[2] = Utilities.GetLowByte((UInt16)data.Length);
-                tosend[3] = Utilities.GetHighByte((UInt16)data.Length);
-                Array.Copy(data, 0, tosend, 4, data.Length);
-
-                // Send the data through the socket.  
-                int bytesSent = sender.Send(tosend);
-
-                // Wait for a reply?
-                if (WaitReply)
-                {
-                    reply = GetReply(sender);
-                }
-
-                // Release the socket.  
-                sender.Shutdown(SocketShutdown.Both);
-                sender.Close();
-                return reply;
+                _keyboardSocket = socket;
             }
-            catch (Exception e)
-            {
-                throw new Exception("Ultimate64: Cannot send command: " + e.Message);
-            }
+            UInt16 command = (UInt16)SocketCommand.SOCKET_CMD_KEYB;
+            byte[] header = { (byte)command, (byte)(command >> 8), (byte)data.Length, (byte)(data.Length >> 8) };
+            await _keyboardSocket.GetStream().WriteAsync(header.Concat(data).ToArray());
         }
 
         #region Machine commands
@@ -556,16 +532,69 @@ PUT http://<IP>/v1/configs/Audio%20Mixer/Vol%20UltiSid%202?value=Off
         
         }
 
+        /// <summary>
+        /// Laster og starter et program. Ultimate nullstiller C64 først.
+        /// </summary>
+        internal async Task RunPrg(byte[] prg)
+        {
+            using ByteArrayContent content = new ByteArrayContent(prg);
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+            using HttpResponseMessage response = await _httpClient.PostAsync("v1/runners:run_prg", content);
+            response.EnsureSuccessStatusCode();
+        }
+
+        /// <summary>
+        /// Sender et script. Hele programmer sendes samlet, det er raskere og ingen tegn kan falle ut.
+        /// Resten tastes inn linje for linje.
+        /// </summary>
+        internal async Task SendScript(string script)
+        {
+            if (BasicProgram.TryCreatePrg(script, out byte[] prg))
+            {
+                await RunPrg(prg);
+                return;
+            }
+            _sendingScript = true;
+            try
+            {
+                foreach (var line in script.Split(Environment.NewLine))
+                    await SendCommand(line);
+            }
+            finally
+            {
+                _sendingScript = false;
+                CloseKeyboard();
+            }
+        }
+
+        /// <summary>
+        /// Ultimate betjener bare én tilkobling om gangen, så den må ikke stå åpen lenger enn nødvendig.
+        /// </summary>
+        private void CloseKeyboard()
+        {
+            _keyboardSocket?.Dispose();
+            _keyboardSocket = null;
+        }
+
         internal async Task<bool> SendCommand(string command)
         {  // 3. Send the keyboard commands
             string runCmd = command;
             // Ensure the data is URL-encoded
             string keyboardUrl = $"v1/machine:keyboard?data={Uri.EscapeDataString(runCmd)}";
-            var result = await _httpClient.PutAsync(keyboardUrl, null);
+            using var result = _noKeyboardUrl ? null : await _httpClient.PutAsync(keyboardUrl, null);
 
-            if (!result.IsSuccessStatusCode)
+            if (result == null || !result.IsSuccessStatusCode)
             {
-                SendCommandAsBytes(runCmd, _clientName);
+                _noKeyboardUrl = true; // Ikke spør på nytt for hver linje
+                try
+                {
+                    await SendCommandAsBytes(runCmd, _clientName);
+                }
+                finally
+                {
+                    if (!_sendingScript)
+                        CloseKeyboard();
+                }
                 return true;
             }
             else return result.IsSuccessStatusCode;
@@ -622,6 +651,7 @@ PUT http://<IP>/v1/configs/Audio%20Mixer/Vol%20UltiSid%202?value=Off
             if (disposing)
             {
                 // free managed resources
+                CloseKeyboard();
             }
             // free native resources if there are any.
         }
