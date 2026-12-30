@@ -22,8 +22,10 @@ namespace Kolibri.net.C64Sorter.Controllers
 
         private static string[] Files()
         {
-            string folder = Path.Combine(AppContext.BaseDirectory, "Resources", "Fonts");
-            return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.ttf", SearchOption.AllDirectories) : Array.Empty<string>();
+            // Som én exe-fil er BaseDirectory en midlertidig mappe, mens Resources ligger ved siden av exe-filen
+            var folder = new[] { Path.GetDirectoryName(Environment.ProcessPath), AppContext.BaseDirectory }
+                .Where(root => root != null).Select(root => Path.Combine(root!, "Resources", "Fonts")).FirstOrDefault(Directory.Exists);
+            return folder != null ? Directory.GetFiles(folder, "*.ttf", SearchOption.AllDirectories) : Array.Empty<string>();
         }
 
         /// <summary>Laster skriftene første gang, og svarer med hvor mange som ble lastet.</summary>
