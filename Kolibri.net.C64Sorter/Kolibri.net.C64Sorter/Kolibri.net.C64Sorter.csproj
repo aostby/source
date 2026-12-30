@@ -10,7 +10,7 @@
     <ApplicationIcon>commodore_watermark.ico</ApplicationIcon>
 
     <Version Condition="'$(RELEASE_VERSION)' != ''">$(RELEASE_VERSION)</Version>
-    <VersionPrefix Condition="'$(RELEASE_VERSION)' == ''">3.16</VersionPrefix>
+    <VersionPrefix Condition="'$(RELEASE_VERSION)' == ''">3.17</VersionPrefix>
     <VersionSuffix Condition="'$(RELEASE_VERSION)' == ''">$([System.DateTime]::UtcNow.ToString(`yyyyMMdd-HHmm`))</VersionSuffix>
  
     <AssemblyName>$(MSBuildProjectName)-$(VersionPrefix)</AssemblyName>
