@@ -28,6 +28,11 @@ namespace Kolibri.net.C64Sorter.Controllers
             return folder != null ? Directory.GetFiles(folder, "*.ttf", SearchOption.AllDirectories) : Array.Empty<string>();
         }
 
+        private static readonly Lazy<HashSet<string>> Names = new(() => Files().Select(file => Path.GetFileNameWithoutExtension(file)!).ToHashSet());
+
+        /// <summary>Om skriften følger med programmet. De fra GEOS-disker ligger ikke på GitHub.</summary>
+        public static bool Has(string name) => Names.Value.Contains(name);
+
         /// <summary>Laster skriftene første gang, og svarer med hvor mange som ble lastet.</summary>
         public static int Load() => Loaded.Value;
 

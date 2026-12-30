@@ -14,21 +14,22 @@ namespace Kolibri.net.C64Sorter.Controllers
 
         private static readonly Font DefaultFont = new("Berkelium 64", "Verdana"); // BSW, systemskriften
 
-        /// <summary>En skrift fra GEOS-disken. Den er tegnet for hver størrelse, og har derfor én skrift per størrelse.</summary>
-        private sealed record GeosFont(string Name, string Fallback, params int[] Sizes);
+        /// <summary>En skrift fra GEOS-disken. Den er tegnet for hver størrelse, og har derfor én skrift per størrelse.
+        /// Substitute er en fri skrift som følger med, og brukes når skriften fra GEOS ikke gjør det.</summary>
+        private sealed record GeosFont(string Name, string? Substitute, string Fallback, params int[] Sizes);
 
-        private static readonly GeosFont NorthGate = new("North Gate", "Rockwell", 18);                // Athens
-        private static readonly GeosFont Wheeler = new("Wheeler", "Rockwell", 9, 12, 14, 18, 24);      // Toronto
+        private static readonly GeosFont NorthGate = new("North Gate", "Athene", "Rockwell", 18);                // Athens
+        private static readonly GeosFont Wheeler = new("Wheeler", "Torrance", "Rockwell", 9, 12, 14, 18, 24);      // Toronto
 
         private static readonly Dictionary<int, GeosFont> DiskFonts = new()
         {
-            [1] = new("University", "Verdana", 6, 10, 12, 14, 18, 24),  // Geneva
-            [4] = new("Dwinelle", "Old English Text MT", 18),           // London, gotisk
-            [6] = new("Tolman", "Segoe Print", 12, 24),                 // Los Angeles, håndskrift
-            [15] = new("Durant", "Georgia", 10, 12, 18, 24),            // New York
-            [16] = new("Telegraph", "Comic Sans MS", 18),               // San Francisco
-            [24] = new("Putnam", "Palatino Linotype", 12, 24),          // Palo Alto
-            [25] = new("LeConte", "Arial Black", 12, 18),               // Chicago
+            [1] = new("University", null, "Verdana", 6, 10, 12, 14, 18, 24),  // Geneva
+            [4] = new("Dwinelle", "Liverpool", "Old English Text MT", 18),           // London, gotisk
+            [6] = new("Tolman", "Los Altos", "Segoe Print", 12, 24),                 // Los Angeles, håndskrift
+            [15] = new("Durant", null, "Georgia", 10, 12, 18, 24),            // New York
+            [16] = new("Telegraph", "Sanfrisco", "Comic Sans MS", 18),               // San Francisco
+            [24] = new("Putnam", "Parc Place", "Palatino Linotype", 12, 24),          // Palo Alto
+            [25] = new("LeConte", "ChicagoFLF", "Arial Black", 12, 18),               // Chicago
             [56] = Wheeler,
             [60] = NorthGate,
             [201] = NorthGate,
@@ -83,9 +84,13 @@ namespace Kolibri.net.C64Sorter.Controllers
 
         private static bool HasText(List<Paragraph> paragraphs) => paragraphs.Any(p => p.Runs.Any(r => r.Text.Trim().Length > 0));
 
-        private static Font FontOf(Format format) => DiskFonts.TryGetValue(format.FontId, out var font)
-            ? new($"GEOS {font.Name} {font.Sizes.MinBy(size => Math.Abs(size - format.Size))}", font.Fallback)
-            : WindowsFonts.GetValueOrDefault(format.FontId, DefaultFont);
+        private static Font FontOf(Format format)
+        {
+            if (!DiskFonts.TryGetValue(format.FontId, out var font)) return WindowsFonts.GetValueOrDefault(format.FontId, DefaultFont);
+            string name = $"GEOS {font.Name} {font.Sizes.MinBy(size => Math.Abs(size - format.Size))}";
+            if (GeosFonts.Has(name)) return new(name, font.Fallback);
+            return font.Substitute != null ? new(font.Substitute, font.Fallback) : new(font.Fallback);
+        }
 
         /// <summary>Skriftstørrelsen i halve punkter. En GEOS-størrelse er høyden i punkter på skjermen, men Berkelium har 10 for BSW 9.</summary>
         private static int HalfPoints(Format format, int scale)
