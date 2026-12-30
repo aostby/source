@@ -409,3 +409,6 @@ FodyWeavers.xsd
 
 # Local clones used for building
 /_build/
+
+# Converted from GEOS disks. Kept local, as the rights are unclear
+/Kolibri.net.C64Sorter/Kolibri.net.C64Sorter/Resources/Fonts/GEOS/

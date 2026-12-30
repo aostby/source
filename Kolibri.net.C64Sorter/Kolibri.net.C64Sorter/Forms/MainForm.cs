@@ -326,6 +326,60 @@ namespace Kolibri.net.C64Sorter
             SetStatusLabel($"Printing completed.");
         }
 
+        /// <summary>Leser teksten i én eller flere PNG-utskrifter, og lagrer den som én tekstfil i samme mappe.</summary>
+        private async void txtStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            using var ofd = new OpenFileDialog
+            {
+                Title = "Select one or more PNG files to read text from",
+                Filter = "PNG files (*.png)|*.png",
+                Multiselect = true
+            };
+            if (Directory.Exists(_ue2logon.LocalPrintPath)) ofd.InitialDirectory = _ue2logon.LocalPrintPath;
+            if (ofd.ShowDialog() != DialogResult.OK) return;
+
+            txtStripMenuItem.Enabled = false;
+            try
+            {
+                var files = ofd.FileNames.Select(f => new FileInfo(f)).OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
+                _sSelectedFolder = files[0].Directory!;
+
+                var progress = new Progress<string>(SetStatusLabel);
+                string text = await Task.Run(() => PrintOcrController.ReadText(files, ((IProgress<string>)progress).Report));
+
+                var target = new FileInfo(Path.Combine(_sSelectedFolder.FullName, $"TXT_{DateTime.Now:yyyy-MM-dd_HHmmss}.txt"));
+                await File.WriteAllTextAsync(target.FullName, text, new UTF8Encoding(true));
+                FileUtilities.Start(target);
+                SetStatusLabel($"Text saved to {target.FullName}");
+            }
+            catch (Exception error)
+            {
+                var ex = (error is AggregateException all ? all.Flatten().InnerExceptions[0] : error).GetBaseException();
+                SetStatusLabel($"Reading text failed: {ex.Message}");
+                MessageBox.Show(ex.Message, ex.GetType().Name);
+            }
+            finally { txtStripMenuItem.Enabled = true; }
+        }
+
+        /// <summary>Åpner et diskbilde og viser geoWrite-dokumentene på det.</summary>
+        private void geosStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                using var ofd = new OpenFileDialog { Title = "Select a GEOS disk image", Filter = "Disk images (*.d64;*.d71;*.d81)|*.d64;*.d71;*.d81" };
+                if (Directory.Exists(_ue2logon.LocalPrintPath)) ofd.InitialDirectory = _ue2logon.LocalPrintPath;
+                if (ofd.ShowDialog() != DialogResult.OK) return;
+
+                var file = new FileInfo(ofd.FileName);
+                new GeosDocumentForm(file, file.Directory!) { MdiParent = this }.Show();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, ex.GetType().Name);
+                SetStatusLabel($"GEOS: {ex.Message}");
+            }
+        }
+
         private void PrintImages(string filetype)
         {
             var list = _sSelectedFolder.GetFiles($"*.{filetype}", SearchOption.TopDirectoryOnly);
@@ -436,6 +490,10 @@ namespace Kolibri.net.C64Sorter
                             }
                         }
                     }
+                }
+                else if (sender.Equals(toolStripMenuItemFTPClientLocal))
+                {
+                    newMDIChild = new FTPClientForm(_ue2logon);
                 }
                 else if (sender.Equals(toolStripMenuItemFTPTreeView))
                 {
