@@ -44,8 +44,11 @@
             toolStripSeparator15 = new ToolStripSeparator();
             pNGFilesToolStripMenuItem = new ToolStripMenuItem();
             rtfStripMenuItem = new ToolStripMenuItem();
+            txtStripMenuItem = new ToolStripMenuItem();
+            geosStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator3 = new ToolStripSeparator();
             toolStripMenuItemFTPClient = new ToolStripMenuItem();
+            toolStripMenuItemFTPClientLocal = new ToolStripMenuItem();
             toolStripSeparator7 = new ToolStripSeparator();
             exitToolStripMenuItem = new ToolStripMenuItem();
             organizeFilesToolStripMenuItem = new ToolStripMenuItem();
@@ -126,7 +129,7 @@
             // 
             // fileToolStripMenuItem
             // 
-            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItemHostname, toolStripSeparator2, toolStripMenuItemOpenResoursesfolder, toolStripMenuItemRemoveEmptyDirs, toolStripSeparator1, toolStripMenuItem1, toolStripSeparator3, toolStripMenuItemFTPClient, toolStripSeparator7, exitToolStripMenuItem });
+            fileToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { toolStripMenuItemHostname, toolStripSeparator2, toolStripMenuItemOpenResoursesfolder, toolStripMenuItemRemoveEmptyDirs, toolStripSeparator1, toolStripMenuItem1, toolStripSeparator3, toolStripMenuItemFTPClientLocal, toolStripMenuItemFTPClient, toolStripSeparator7, exitToolStripMenuItem });
             fileToolStripMenuItem.Name = "fileToolStripMenuItem";
             fileToolStripMenuItem.Size = new Size(37, 20);
             fileToolStripMenuItem.Text = "File";
@@ -164,7 +167,7 @@
             // 
             // toolStripMenuItem1
             // 
-            toolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { setLocalPrintPathToolStripMenuItem, setCommodorePrintPathToolStripMenuItem, toolStripSeparator14, getCommodorePrintFilesToolStripMenuItem, toolStripSeparator15, pNGFilesToolStripMenuItem, rtfStripMenuItem });
+            toolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { setLocalPrintPathToolStripMenuItem, setCommodorePrintPathToolStripMenuItem, toolStripSeparator14, getCommodorePrintFilesToolStripMenuItem, toolStripSeparator15, pNGFilesToolStripMenuItem, rtfStripMenuItem, txtStripMenuItem, geosStripMenuItem });
             toolStripMenuItem1.Name = "toolStripMenuItem1";
             toolStripMenuItem1.Size = new Size(213, 22);
             toolStripMenuItem1.Text = "Print...";
@@ -217,6 +220,22 @@
             rtfStripMenuItem.Text = "as RTF";
             rtfStripMenuItem.Click += PrintFilesToolStripMenuItem_Click;
             // 
+            // txtStripMenuItem
+            // 
+            txtStripMenuItem.Name = "txtStripMenuItem";
+            txtStripMenuItem.Size = new Size(214, 22);
+            txtStripMenuItem.Text = "as TXT";
+            txtStripMenuItem.ToolTipText = "Read the text in the PNG files (OCR), with Norwegian letters";
+            txtStripMenuItem.Click += txtStripMenuItem_Click;
+            // 
+            // geosStripMenuItem
+            // 
+            geosStripMenuItem.Name = "geosStripMenuItem";
+            geosStripMenuItem.Size = new Size(214, 22);
+            geosStripMenuItem.Text = "GEOS disk as TXT/RTF";
+            geosStripMenuItem.ToolTipText = "Read geoWrite documents from a D64, D71 or D81 disk image";
+            geosStripMenuItem.Click += geosStripMenuItem_Click;
+            // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
@@ -226,8 +245,15 @@
             // 
             toolStripMenuItemFTPClient.Name = "toolStripMenuItemFTPClient";
             toolStripMenuItemFTPClient.Size = new Size(213, 22);
-            toolStripMenuItemFTPClient.Text = "FTP Client";
+            toolStripMenuItemFTPClient.Text = "FTP Client (external)";
             toolStripMenuItemFTPClient.Click += toolStripMenuItemFTP_Click;
+            // 
+            // toolStripMenuItemFTPClientLocal
+            // 
+            toolStripMenuItemFTPClientLocal.Name = "toolStripMenuItemFTPClientLocal";
+            toolStripMenuItemFTPClientLocal.Size = new Size(213, 22);
+            toolStripMenuItemFTPClientLocal.Text = "FTP Client";
+            toolStripMenuItemFTPClientLocal.Click += toolStripMenuItemFTP_Click;
             // 
             // toolStripSeparator7
             // 
@@ -706,6 +732,7 @@
         private ToolStripMenuItem toolStripMenuItem1;
         private ToolStripMenuItem pNGFilesToolStripMenuItem;
         private ToolStripMenuItem toolStripMenuItemFTPClient;
+        private ToolStripMenuItem toolStripMenuItemFTPClientLocal;
         private ToolStripSeparator toolStripSeparator2;
         private ToolStripSeparator toolStripSeparator3;
         private ToolStripMenuItem searchToolStripMenuItem;
@@ -757,6 +784,8 @@
         private ToolStripSeparator toolStripSeparator14;
         private ToolStripMenuItem setCommodorePrintPathToolStripMenuItem;
         private ToolStripMenuItem rtfStripMenuItem;
+        private ToolStripMenuItem txtStripMenuItem;
+        private ToolStripMenuItem geosStripMenuItem;
         private ToolStripMenuItem getCommodorePrintFilesToolStripMenuItem;
         private ToolStripMenuItem setLocalPrintPathToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator15;

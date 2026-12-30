@@ -59,6 +59,7 @@
   <ItemGroup>
     <PackageReference Include="LibVLCSharp.WinForms" Version="3.9.5" />
     <PackageReference Include="Microsoft.AspNetCore.Session" Version="2.3.9" />
+    <PackageReference Include="Tesseract" Version="5.2.0" />
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
   </ItemGroup>
 
@@ -99,6 +100,9 @@
     <None Update="Resources\Enabled.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Resources\Fonts\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Resources\links.rss">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -123,6 +127,9 @@
     <None Update="Resources\tap.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Resources\tessdata\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="Resources\tools.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -130,5 +137,14 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <!-- Tesseract laster DLL-ene sine fra x64-mappen. Som én exe-fil må de ligge ved siden av, hvis ikke alt pakkes ut ved start. -->
+  <Target Name="KeepTesseractDllsOutside" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(IncludeAllContentForSelfExtract)' != 'true'">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(Filename)' == 'tesseract50' Or '%(Filename)' == 'leptonica-1.82.0'">
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 
 </Project>
