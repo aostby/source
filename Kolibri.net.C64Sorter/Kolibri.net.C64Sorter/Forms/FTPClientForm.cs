@@ -28,11 +28,30 @@ namespace Kolibri.net.C64Sorter.Forms
             textBoxHost.Text = logon.Hostname;
             textBoxUser.Text = logon.Username;
             textBoxPassword.Text = logon.Password;
-            _localFolder = new DirectoryInfo(Directory.Exists(logon.LocalPrintPath)
-                ? logon.LocalPrintPath
-                : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+            _localFolder = new DirectoryInfo(FindStartFolder(logon.LocalPrintPath));
             ShowLocal(_localFolder);
             UpdateButtons();
+        }
+
+        /// <summary>
+        /// LocalPrintPath fra appsettings.json. Finnes den ikke, prøves samme sti på de andre diskene, siden en disk kan ha
+        /// fått ny bokstav. Deretter nærmeste mappe over, og til slutt Dokumenter.
+        /// </summary>
+        private static string FindStartFolder(string? path)
+        {
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path)) return documents;
+            if (Directory.Exists(path)) return path;
+
+            string root = Path.GetPathRoot(path)!, rest = path[root.Length..];
+            if (rest.Length == 0) return documents;
+            var other = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady)
+                .Select(d => Path.Combine(d.Name, rest)).FirstOrDefault(Directory.Exists);
+            if (other != null) return other;
+
+            for (var folder = Path.GetDirectoryName(path); folder != null && folder.Length > root.Length; folder = Path.GetDirectoryName(folder))
+                if (Directory.Exists(folder)) return folder;
+            return documents;
         }
 
         protected override void OnShown(EventArgs e)
