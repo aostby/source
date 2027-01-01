@@ -46,6 +46,7 @@
             rtfStripMenuItem = new ToolStripMenuItem();
             txtStripMenuItem = new ToolStripMenuItem();
             geosStripMenuItem = new ToolStripMenuItem();
+            toolStripMenuItemGeos = new ToolStripMenuItem();
             toolStripSeparator3 = new ToolStripSeparator();
             toolStripMenuItemFTPClient = new ToolStripMenuItem();
             toolStripMenuItemFTPClientLocal = new ToolStripMenuItem();
@@ -92,7 +93,6 @@
             d64OrG64OrD81OrD71OrG71ToolStripMenuItem = new ToolStripMenuItem();
             toolStripSeparator10 = new ToolStripSeparator();
             toolStripMenuItemHTTPServer = new ToolStripMenuItem();
-            setFTPAddressToolStripMenuItem = new ToolStripMenuItem();
             toolStripMenuItem2 = new ToolStripMenuItem();
             commandToolStripMenuItem = new ToolStripMenuItem();
             scriptToolStripMenuItem = new ToolStripMenuItem();
@@ -110,7 +110,6 @@
             editLinksToolStripMenuItem = new ToolStripMenuItem();
             toolStrip1 = new ToolStrip();
             toolStripStatusLabelStatus = new ToolStripLabel();
-            setExternalFTPAddressToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             toolStrip1.SuspendLayout();
             SuspendLayout();
@@ -118,7 +117,7 @@
             // menuStrip1
             // 
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, organizeFilesToolStripMenuItem, ultimateEliteIIToolStripMenuItem, toolStripMenuItem2, toolStripMenuItemTools, windowsToolStripMenuItem, aboutToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { fileToolStripMenuItem, organizeFilesToolStripMenuItem, ultimateEliteIIToolStripMenuItem, toolStripMenuItem2, toolStripMenuItemGeos, toolStripMenuItemTools, windowsToolStripMenuItem, aboutToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.MdiWindowListItem = windowsToolStripMenuItem;
             menuStrip1.Name = "menuStrip1";
@@ -167,7 +166,7 @@
             // 
             // toolStripMenuItem1
             // 
-            toolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { setLocalPrintPathToolStripMenuItem, setCommodorePrintPathToolStripMenuItem, toolStripSeparator14, getCommodorePrintFilesToolStripMenuItem, toolStripSeparator15, pNGFilesToolStripMenuItem, rtfStripMenuItem, txtStripMenuItem, geosStripMenuItem });
+            toolStripMenuItem1.DropDownItems.AddRange(new ToolStripItem[] { setLocalPrintPathToolStripMenuItem, setCommodorePrintPathToolStripMenuItem, toolStripSeparator14, getCommodorePrintFilesToolStripMenuItem, toolStripSeparator15, pNGFilesToolStripMenuItem, rtfStripMenuItem, txtStripMenuItem });
             toolStripMenuItem1.Name = "toolStripMenuItem1";
             toolStripMenuItem1.Size = new Size(213, 22);
             toolStripMenuItem1.Text = "Print...";
@@ -227,6 +226,13 @@
             txtStripMenuItem.Text = "as TXT";
             txtStripMenuItem.ToolTipText = "Read the text in the PNG files (OCR), with Norwegian letters";
             txtStripMenuItem.Click += txtStripMenuItem_Click;
+            // 
+            // toolStripMenuItemGeos
+            // 
+            toolStripMenuItemGeos.DropDownItems.AddRange(new ToolStripItem[] { geosStripMenuItem });
+            toolStripMenuItemGeos.Name = "toolStripMenuItemGeos";
+            toolStripMenuItemGeos.Size = new Size(48, 20);
+            toolStripMenuItemGeos.Text = "GEOS";
             // 
             // geosStripMenuItem
             // 
@@ -337,7 +343,7 @@
             // 
             // ultimateEliteIIToolStripMenuItem
             // 
-            ultimateEliteIIToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { machineToolStripMenuItem, toolStripMenuItem3, toolStripMenuItemRun, toolStripSeparator6, mountToolStripMenuItem, toolStripSeparator10, toolStripMenuItemHTTPServer, setFTPAddressToolStripMenuItem });
+            ultimateEliteIIToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { machineToolStripMenuItem, toolStripMenuItem3, toolStripMenuItemRun, toolStripSeparator6, mountToolStripMenuItem, toolStripSeparator10, toolStripMenuItemHTTPServer });
             ultimateEliteIIToolStripMenuItem.Name = "ultimateEliteIIToolStripMenuItem";
             ultimateEliteIIToolStripMenuItem.Size = new Size(98, 20);
             ultimateEliteIIToolStripMenuItem.Text = "Ultimate Elite II";
@@ -546,13 +552,6 @@
             toolStripMenuItemHTTPServer.Text = "Ultimate 64-II HTTP Server";
             toolStripMenuItemHTTPServer.Click += toolStripMenuItemHTTPServer_Click;
             // 
-            // setFTPAddressToolStripMenuItem
-            // 
-            setFTPAddressToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { setExternalFTPAddressToolStripMenuItem });
-            setFTPAddressToolStripMenuItem.Name = "setFTPAddressToolStripMenuItem";
-            setFTPAddressToolStripMenuItem.Size = new Size(213, 22);
-            setFTPAddressToolStripMenuItem.Text = "Set FTP address";
-            // 
             // toolStripMenuItem2
             // 
             toolStripMenuItem2.DropDownItems.AddRange(new ToolStripItem[] { commandToolStripMenuItem, scriptToolStripMenuItem, savedScriptsToolStripMenuItem });
@@ -675,13 +674,6 @@
             toolStripStatusLabelStatus.Size = new Size(57, 22);
             toolStripStatusLabelStatus.Text = "Welcome";
             // 
-            // setExternalFTPAddressToolStripMenuItem
-            // 
-            setExternalFTPAddressToolStripMenuItem.Name = "setExternalFTPAddressToolStripMenuItem";
-            setExternalFTPAddressToolStripMenuItem.Size = new Size(200, 22);
-            setExternalFTPAddressToolStripMenuItem.Text = "Set External FTP address";
-            setExternalFTPAddressToolStripMenuItem.Click += setExternalFTPAddressToolStripMenuItem_Click;
-            // 
             // MainForm
             // 
             AllowDrop = true;
@@ -786,12 +778,11 @@
         private ToolStripMenuItem rtfStripMenuItem;
         private ToolStripMenuItem txtStripMenuItem;
         private ToolStripMenuItem geosStripMenuItem;
+        private ToolStripMenuItem toolStripMenuItemGeos;
         private ToolStripMenuItem getCommodorePrintFilesToolStripMenuItem;
         private ToolStripMenuItem setLocalPrintPathToolStripMenuItem;
         private ToolStripSeparator toolStripSeparator15;
         private ToolStripSeparator toolStripSeparator16;
         private ToolStripMenuItem amigaZIPArchivesSorterToolStripMenuItem;
-        private ToolStripMenuItem setFTPAddressToolStripMenuItem;
-        private ToolStripMenuItem setExternalFTPAddressToolStripMenuItem;
     }
 }
