@@ -137,7 +137,7 @@ namespace File_Organizer
             try
             {
                 Thread.Sleep(5);
-                FileUtilities.DeleteEmptyDirs(destinationPath.Parent);
+                CleanEmptyFolders(destinationPath.FullName);
             }
             catch (Exception ex)
             {
@@ -292,7 +292,7 @@ namespace File_Organizer
             }
             try
             {
-                FileUtilities.DeleteEmptyDirs(destinationPath.Parent);
+                CleanEmptyFolders(destinationPath.FullName);
             }
             catch (Exception ex)
             {
@@ -352,7 +352,7 @@ namespace File_Organizer
             }
             try
             {
-                FileUtilities.DeleteEmptyDirs(destinationPath.Parent);
+                CleanEmptyFolders(destinationPath.FullName);
             }
             catch (Exception ex)
             {
