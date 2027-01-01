@@ -663,10 +663,7 @@ namespace Kolibri.net.C64Sorter
                     }
                     else if (fbd.Exists && (fbd.Name.Contains(".CFG", StringComparison.OrdinalIgnoreCase)))
                     {
-                        SetStatusLabel($"Uploading {fbd.Name} remotely to {_ue2logon}");
-                        string remotePath = _client.FtpUpload(_ue2logon.Hostname, fbd.FullName);
-                        SetStatusLabel($"File uploaded to {remotePath}");
-                        MessageBox.Show($"File uploaded to {remotePath}", fbd.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        await UploadCfgFile(fbd.FullName);
                     }
 
                     else if (fbd.Exists && fbd.Name.Contains(".D64", StringComparison.OrdinalIgnoreCase)
@@ -922,7 +919,7 @@ namespace Kolibri.net.C64Sorter
             }
         }
 
-        private void ConfigurationToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void ConfigurationToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
             {
@@ -969,28 +966,8 @@ namespace Kolibri.net.C64Sorter
                     }
                     else if (sender.Equals(uploadLocalCfgFileToolStripMenuItem))
                     {
-                        var listing = FTPControllerC64.GetDirectoryListing($"ftp://{_ue2logon.Hostname}/", _ue2logon.Username, _ue2logon.Password);
-                        var tmp = listing.FindAll(x => x.Name.StartsWith("Temp", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
-                        if (tmp != null && fileInfo != null)
-                        {
-                            var ftpUrl = _client.FtpUpload(_ue2logon.Hostname, fileInfo.FullName);
-                            SetStatusLabel($"{fileInfo.Name} uploaded to {ftpUrl}");
-                            _client.MachineMenu(true);
-
-
-                            var res = MessageBox.Show($@"So, now whats weird, you need to go to {ftpUrl} and run the .cfg file. 
-Not only that, you need to load it from flash after that. Want to load for flash after you've loaded? Hit OK.
-I haven't figured this out yet, it seems like you have to hit F5 and choose {"reset from flash"} to make it take....
-Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear flash config"}, load your config file, and restart.
-", "This is something....", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-                            if (res == DialogResult.OK)
-                            {
-                                _client.PutUrl("v1/configs:load_from_flash");
-                                _client.MachineReboot();
-                            }
-
-                        }
-
+                        if (fileInfo != null && fileInfo.Exists)
+                            await UploadCfgFile(fileInfo.FullName);
                     }
                 }
             }
@@ -999,6 +976,46 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
                 SetStatusLabel(ex.Message);
             }
         }
+
+        /// <summary>
+        /// Tar i bruk en cfg-fil på C64, og spør om den også skal lagres til flash.
+        /// </summary>
+        private async Task UploadCfgFile(string fileName)
+        {
+            if (_client == null) { SetStatusLabel("No IP or Hostname for the Ultimate is set"); return; }
+            var name = Path.GetFileName(fileName);
+            var (sent, problems) = await _client.UploadCfg(fileName, SetStatusLabel);
+            var details = string.Join(Environment.NewLine, problems.Take(20));
+            if (sent == 0)
+            {
+                SetStatusLabel($"{name} was not uploaded");
+                MessageBox.Show(this, details, $"Upload {name}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            SetStatusLabel($"{name}: {sent} categories uploaded, {problems.Count} problem(s)");
+            var question = "The config is now active on the C64, but is lost at the next restart unless it is saved to flash.\r\n\r\nSave it to flash?";
+            if (problems.Count > 0)
+                question = $"Some settings were not accepted:\r\n{details}\r\n\r\n{question}";
+            var icon = problems.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question;
+            if (MessageBox.Show(this, question, $"Upload {name}", MessageBoxButtons.YesNo, icon) != DialogResult.Yes)
+            {
+                SetStatusLabel($"{name} is active, but not saved to flash");
+                return;
+            }
+
+            try
+            {
+                await _client.SaveConfigToFlash();
+                SetStatusLabel($"{name} uploaded and saved to flash");
+            }
+            catch (Exception ex)
+            {
+                SetStatusLabel("Config was NOT saved to flash");
+                MessageBox.Show(this, $"The config was not saved to flash.\r\n\r\n{ex.Message}", $"Upload {name}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         Style sectionStyle = new TextStyle(Brushes.DarkBlue, null, FontStyle.Bold);
         Style keyStyle = new TextStyle(Brushes.Brown, null, FontStyle.Regular);
         Style valueStyle = new TextStyle(Brushes.DarkOliveGreen, null, FontStyle.Regular);
@@ -1041,6 +1058,15 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
         // Event handler for when the user releases the mouse button over the form
         private async void MainForm_DragDrop(object sender, DragEventArgs e)
         {
+            // cfg-filer tas i bruk direkte, og skal ikke starte maskinen på nytt
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] dropped && dropped.Length > 0
+                && dropped.All(f => Path.GetExtension(f).Equals(".cfg", StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (var cfg in dropped)
+                    await UploadCfgFile(cfg);
+                return;
+            }
+
             await _client.MachineReboot();
 
             // Extract the file paths from the data

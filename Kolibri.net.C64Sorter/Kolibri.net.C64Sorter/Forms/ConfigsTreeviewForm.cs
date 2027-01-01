@@ -83,12 +83,31 @@ namespace Kolibri.net.C64Sorter.Forms
                 string result = Regex.Replace(statusText, @"\r\n?|\n", Environment.NewLine);
                 result = result.Replace(Environment.NewLine, " ");
                 toolStripStatusLabelStatus.Text = result;
+                FitStatusLabel();
                 //fastColoredTextBox1.Text = result;
 
             }
             catch (Exception) { }
         }
 
+
+        /// <summary>
+        /// Korter ned lang statustekst. Ellers skjuler verktøylinja hele teksten når den ikke får plass.
+        /// </summary>
+        private void FitStatusLabel()
+        {
+            var label = toolStripStatusLabelStatus;
+            int others = toolStrip1.Items.Cast<ToolStripItem>().Where(i => i != label).Sum(i => i.Width + i.Margin.Horizontal);
+            int available = Math.Max(20, toolStrip1.DisplayRectangle.Width - others - label.Margin.Horizontal - 4);
+
+            label.ToolTipText = label.Text;
+            label.TextAlign = ContentAlignment.MiddleLeft;
+            label.AutoSize = label.GetPreferredSize(Size.Empty).Width <= available;
+            if (!label.AutoSize)
+                label.Width = available;
+        }
+
+        private void toolStrip1_Resize(object sender, EventArgs e) => FitStatusLabel();
 
         // Function to create a node and add a placeholder child for dynamic loading
         private TreeNode CreateCategoriesNode(string categories)
@@ -293,6 +312,7 @@ namespace Kolibri.net.C64Sorter.Forms
                         var happened = await _client.PutUrl(url);
                         if (happened)
                         {
+                            toolStripButtonSaveToFlash.Enabled = true;
                             string text = $"New value for {change.CatagoryName} - {change.SectionName} set to {value} (was {currentValue})";
                             SetStatusLabel(text);
                             if (CategoriesSectiosList.Any(p => p.SectionName == change.SectionName))
@@ -385,6 +405,61 @@ namespace Kolibri.net.C64Sorter.Forms
 
                 SetStatusLabel($"{ex.GetType().Name} - {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Lagrer gjeldende konfigurasjon til flash på Ultimate, slik at endringene overlever en omstart.
+        /// </summary>
+        private async void toolStripButtonSaveToFlash_Click(object sender, EventArgs e)
+        {
+            toolStripButtonSaveToFlash.Enabled = false;
+            try
+            {
+                SetStatusLabel("Saving config to flash...");
+                await _client.SaveConfigToFlash();
+                SetStatusLabel($"Config saved to flash on {_client.ClientName}");
+            }
+            catch (Exception ex)
+            {
+                toolStripButtonSaveToFlash.Enabled = true;
+                SetStatusLabel("Config was NOT saved to flash");
+                MessageBox.Show(this, $"The config was not saved to flash.\r\n\r\n{ex.Message}", "Save config to C64", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async void toolStripButtonUploadCfg_Click(object sender, EventArgs e)
+        {
+            using var ofd = new OpenFileDialog { Title = "Select a config file", Filter = "Config files (*.cfg)|*.cfg|All files (*.*)|*.*" };
+            if (ofd.ShowDialog(this) == DialogResult.OK)
+                await UploadCfg(ofd.FileName);
+        }
+
+        /// <summary>
+        /// Tar i bruk innholdet i en cfg-fil på C64. Det lagres ikke til flash før brukeren trykker på lagreknappen.
+        /// </summary>
+        private async Task UploadCfg(string fileName)
+        {
+            toolStripButtonUploadCfg.Enabled = false;
+            var (sent, problems) = await _client.UploadCfg(fileName, SetStatusLabel);
+            toolStripButtonUploadCfg.Enabled = true;
+
+            if (sent > 0)
+            {
+                toolStripButtonSaveToFlash.Enabled = true;
+                // Verdiene som vises er utdaterte
+                CategoriesNodeDic.Clear();
+                CategoriesSectiosList.Clear();
+                dataGridView1.DataSource = null;
+            }
+
+            var name = Path.GetFileName(fileName);
+            if (problems.Count == 0)
+            {
+                SetStatusLabel($"{name} uploaded. Press [{toolStripButtonSaveToFlash.Text}] to keep it after a restart");
+                return;
+            }
+            SetStatusLabel($"{name}: {sent} categories uploaded, {problems.Count} problem(s)");
+            MessageBox.Show(this, string.Join(Environment.NewLine, problems.Take(20)), $"Upload {name}", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }
