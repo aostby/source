@@ -34,19 +34,25 @@ namespace Kolibri.net.C64Sorter.Controllers
         private const int HeaderRecord = 61, FooterRecord = 62;
 
         public string Name { get; }
+        private readonly bool _norwegianCodes, _norwegianKeys;
         public List<Paragraph> Header { get; }
         public List<Paragraph> Body { get; }
         public List<Paragraph> Footer { get; }
 
         public GeoWriteDocument(GeosDiskImage disk, GeosFile file)
         {
-            Name = file.Name;
             var records = disk.ReadRecords(file);
             bool oldVersion = file.ClassName.Contains("V1.");
             // En side slutter gjerne midt i et avsnitt, så sidene leses som én sammenhengende tekst
             Body = Read(records.Take(HeaderRecord), oldVersion);
             Header = Read(records.Skip(HeaderRecord).Take(1), oldVersion);
             Footer = Read(records.Skip(FooterRecord).Take(1), oldVersion);
+
+            string all = PlainText(Header.Concat(Body).Concat(Footer));
+            _norwegianCodes = GeosNorwegianText.UsesNorwegianCodes(all);
+            // Et gammelt dokument kan være skrevet videre på med norsk tegnsett, og har da begge deler
+            _norwegianKeys = GeosNorwegianText.LooksNorwegian(_norwegianCodes ? GeosNorwegianText.FromNorwegianCodes(all) : all);
+            Name = _norwegianCodes ? GeosNorwegianText.FromNorwegianCodes(file.Name) : file.Name;
         }
 
         private static List<Paragraph> Read(IEnumerable<byte[]?> pages, bool oldVersion)
@@ -119,8 +125,8 @@ namespace Kolibri.net.C64Sorter.Controllers
         private static string PlainText(IEnumerable<Paragraph> paragraphs) =>
             string.Join('\n', paragraphs.Select(p => string.Concat(p.Runs.Select(r => r.Text))));
 
-        /// <summary>Om teksten ser ut til å være skrevet med norske taster i det engelske tegnsettet.</summary>
-        public bool LooksNorwegian => GeosNorwegianText.LooksNorwegian(PlainText(Body));
+        /// <summary>Om teksten ser ut til å være norsk, skrevet med norsk tegnsett eller med norske taster i det engelske.</summary>
+        public bool LooksNorwegian => _norwegianCodes || _norwegianKeys;
 
         public string ToText(bool norwegian)
         {
@@ -137,10 +143,17 @@ namespace Kolibri.net.C64Sorter.Controllers
             norwegian ? Norwegian(Body) : Body,
             norwegian ? Norwegian(Footer) : Footer);
 
+        internal GeoWriteRtf.PrintParts ToPrint(bool norwegian) => GeoWriteRtf.CreateForPrint(
+            norwegian ? Norwegian(Header) : Header,
+            norwegian ? Norwegian(Body) : Body,
+            norwegian ? Norwegian(Footer) : Footer);
+
         /// <summary>Setter inn æøå. Reglene ser på hele teksten, så den gjøres om samlet og deles opp igjen.</summary>
-        private static List<Paragraph> Norwegian(List<Paragraph> paragraphs)
+        private List<Paragraph> Norwegian(List<Paragraph> paragraphs)
         {
-            string text = GeosNorwegianText.InsertLetters(PlainText(paragraphs));
+            string text = PlainText(paragraphs);
+            if (_norwegianCodes) text = GeosNorwegianText.FromNorwegianCodes(text);
+            if (_norwegianKeys || !_norwegianCodes) text = GeosNorwegianText.InsertLetters(text);
             int at = 0;
             var result = new List<Paragraph>();
             foreach (var paragraph in paragraphs)

@@ -44,6 +44,9 @@
             menuLocalExplorer = new ToolStripMenuItem();
             menuLocalOpen = new ToolStripMenuItem();
             menuLocalDelete = new ToolStripMenuItem();
+            menuLocalSeparator = new ToolStripSeparator();
+            menuLocalGeos = new ToolStripMenuItem();
+            menuLocalUploadCfg = new ToolStripMenuItem();
             toolStripLocal = new ToolStrip();
             listLocal = new ListView();
             columnLocalName = new ColumnHeader();
@@ -162,6 +165,9 @@
             // 
             splitContainer.Dock = DockStyle.Fill;
             splitContainer.Name = "splitContainer";
+            splitContainer.Panel2.AllowDrop = true;
+            splitContainer.Panel2.DragEnter += panelRemote_DragEnter;
+            splitContainer.Panel2.DragDrop += panelRemote_DragDrop;
             splitContainer.Size = new Size(1000, 450);
             splitContainer.SplitterDistance = 490;
             splitContainer.Panel1.Controls.Add(listLocal);
@@ -217,7 +223,7 @@
             // 
             // contextMenuLocal
             // 
-            contextMenuLocal.Items.AddRange(new ToolStripItem[] { menuLocalExplorer, menuLocalOpen, menuLocalDelete });
+            contextMenuLocal.Items.AddRange(new ToolStripItem[] { menuLocalExplorer, menuLocalOpen, menuLocalDelete, menuLocalSeparator, menuLocalGeos, menuLocalUploadCfg });
             contextMenuLocal.Name = "contextMenuLocal";
             contextMenuLocal.Opening += contextMenuLocal_Opening;
             // 
@@ -232,6 +238,23 @@
             menuLocalOpen.Name = "menuLocalOpen";
             menuLocalOpen.Text = "Open";
             menuLocalOpen.Click += menuLocalOpen_Click;
+            // 
+            // menuLocalSeparator
+            // 
+            menuLocalSeparator.Name = "menuLocalSeparator";
+            // 
+            // menuLocalGeos
+            // 
+            menuLocalGeos.Name = "menuLocalGeos";
+            menuLocalGeos.Text = "GEOS disk as TXT/RTF";
+            menuLocalGeos.Click += menuLocalGeos_Click;
+            // 
+            // menuLocalUploadCfg
+            // 
+            menuLocalUploadCfg.Name = "menuLocalUploadCfg";
+            menuLocalUploadCfg.Text = "Upload local cfg file";
+            menuLocalUploadCfg.ToolTipText = "Apply the settings in this file to the C64";
+            menuLocalUploadCfg.Click += menuLocalUploadCfg_Click;
             // 
             // menuLocalDelete
             // 
@@ -253,6 +276,7 @@
             listLocal.View = View.Details;
             listLocal.ItemActivate += listLocal_ItemActivate;
             listLocal.KeyDown += listLocal_KeyDown;
+            listLocal.ColumnClick += list_ColumnClick;
             listLocal.ItemDrag += listLocal_ItemDrag;
             listLocal.DragEnter += listLocal_DragEnter;
             listLocal.DragDrop += listLocal_DragDrop;
@@ -334,7 +358,6 @@
             // 
             // listRemote
             // 
-            listRemote.AllowDrop = true;
             listRemote.Columns.AddRange(new ColumnHeader[] { columnRemoteName, columnRemoteSize, columnRemoteModified });
             listRemote.Dock = DockStyle.Fill;
             listRemote.FullRowSelect = true;
@@ -345,9 +368,8 @@
             listRemote.View = View.Details;
             listRemote.ItemActivate += listRemote_ItemActivate;
             listRemote.KeyDown += listRemote_KeyDown;
+            listRemote.ColumnClick += list_ColumnClick;
             listRemote.ItemDrag += listRemote_ItemDrag;
-            listRemote.DragEnter += listRemote_DragEnter;
-            listRemote.DragDrop += listRemote_DragDrop;
             columnRemoteName.Text = "Name";
             columnRemoteName.Width = 250;
             columnRemoteSize.Text = "Size";
@@ -379,6 +401,8 @@
             Controls.Add(panelConnect);
             Controls.Add(statusStrip);
             MinimumSize = new Size(640, 360);
+            AllowDrop = true;
+            DragEnter += FTPClientForm_DragEnter;
             Name = "FTPClientForm";
             Text = "FTP Client";
             splitContainer.Panel1.ResumeLayout(false);
@@ -407,6 +431,9 @@
         private ToolStripMenuItem menuLocalExplorer;
         private ToolStripMenuItem menuLocalOpen;
         private ToolStripMenuItem menuLocalDelete;
+        private ToolStripSeparator menuLocalSeparator;
+        private ToolStripMenuItem menuLocalGeos;
+        private ToolStripMenuItem menuLocalUploadCfg;
         private ToolStrip toolStripLocal;
         private ListView listLocal;
         private ColumnHeader columnLocalName;

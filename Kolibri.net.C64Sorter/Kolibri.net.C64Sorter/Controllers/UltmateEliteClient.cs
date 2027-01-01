@@ -6,6 +6,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using static Kolibri.net.C64Sorter.Controllers.Ultimate64Commands;
 using Version = Kolibri.net.C64Sorter.Entities.Version;
 
@@ -432,6 +433,104 @@ namespace Kolibri.net.C64Sorter.Controllers
             var url = $"v1/configs/Speaker%20Mixer/Speaker%20Enable?value={state}";
             HttpResponseMessage response = await _httpClient.PutAsync(url, null);
             return response.IsSuccessStatusCode;
+        }
+
+        /// <summary>
+        /// Lagrer hele den gjeldende konfigurasjonen til flash, slik at den lastes ved neste oppstart.
+        /// Ultimate kan svare 200 og likevel melde feil i "errors".
+        /// </summary>
+        public async Task SaveConfigToFlash()
+        {
+            using HttpResponseMessage response = await _httpClient.PutAsync(ApiUrls.SaveConfigToFlash(_clientName), null);
+            var errors = await ReadErrors(response);
+            if (errors.Count > 0)
+                throw new Exception(string.Join(Environment.NewLine, errors));
+        }
+
+        /// <summary>
+        /// Setter verdiene i en kategori, uten å lagre til flash. Gyldige verdier tas i bruk selv om andre avvises.
+        /// Send en kategori om gangen: Ultimate avviser JSON med mer enn 1024 elementer.
+        /// </summary>
+        /// <returns>Feilmeldinger fra Ultimate, tom liste når alt gikk bra</returns>
+        public async Task<List<string>> UpdateConfigCategory(string category, Dictionary<string, string> values)
+        {
+            var json = JsonConvert.SerializeObject(new Dictionary<string, Dictionary<string, string>> { [category] = values });
+            using var content = new ByteArrayContent(Encoding.UTF8.GetBytes(json));
+            content.Headers.ContentType = new MediaTypeHeaderValue("application/json"); // Ultimate godtar ikke charset her
+            using HttpResponseMessage response = await _httpClient.PostAsync(ApiUrls.UpdateConfig(_clientName), content);
+            if (response.StatusCode == HttpStatusCode.Forbidden)
+                response.EnsureSuccessStatusCode();
+            return await ReadErrors(response);
+        }
+
+        /// <summary>
+        /// Tar i bruk innholdet i en cfg-fil fra PC-en, uten å lagre til flash. Kaster ikke unntak; feil kommer i Problems.
+        /// </summary>
+        /// <returns>Antall kategorier som ble sendt, og feilmeldinger</returns>
+        public async Task<(int Sent, List<string> Problems)> UploadCfg(string fileName, Action<string>? status = null)
+        {
+            var problems = new List<string>();
+            int sent = 0;
+            try
+            {
+                var config = ParseCfg(File.ReadAllLines(fileName));
+                // Klokka i fila er fra da den ble laget, og ville stilt C64 tilbake i tid
+                foreach (var clock in config.Keys.Where(k => k.Equals("Clock Settings", StringComparison.OrdinalIgnoreCase)).ToList())
+                    config.Remove(clock);
+                if (config.Count == 0)
+                    throw new Exception("No settings found in the file.");
+
+                // Nettverk til slutt, siden en ny IP-adresse kan bryte forbindelsen
+                foreach (var category in config.OrderBy(c => Regex.IsMatch(c.Key, "network|ethernet|wifi", RegexOptions.IgnoreCase)))
+                {
+                    status?.Invoke($"Uploading {category.Key}...");
+                    problems.AddRange(await UpdateConfigCategory(category.Key, category.Value));
+                    sent++;
+                }
+            }
+            catch (Exception ex)
+            {
+                problems.Add(ex.Message);
+            }
+            return (sent, problems);
+        }
+
+        /// <summary>
+        /// Leser [kategori] og navn=verdi. Mellomrom i verdien beholdes, fordi Ultimate krever det (f.eks. " 0 dB").
+        /// </summary>
+        private static Dictionary<string, Dictionary<string, string>> ParseCfg(IEnumerable<string> lines)
+        {
+            var ret = new Dictionary<string, Dictionary<string, string>>();
+            Dictionary<string, string> current = null;
+            foreach (var line in lines)
+            {
+                var trimmed = line.Trim();
+                int split = line.IndexOf('=');
+                if (trimmed.StartsWith('[') && trimmed.EndsWith(']'))
+                {
+                    var name = trimmed[1..^1];
+                    if (!ret.TryGetValue(name, out current))
+                        ret[name] = current = new Dictionary<string, string>();
+                }
+                else if (current != null && split > 0)
+                    current[line[..split].Trim()] = line[(split + 1)..];
+            }
+            return ret.Where(c => c.Value.Count > 0).ToDictionary(c => c.Key, c => c.Value);
+        }
+
+        private static async Task<List<string>> ReadErrors(HttpResponseMessage response)
+        {
+            var text = await response.Content.ReadAsStringAsync();
+            var errors = new List<string>();
+            try
+            {
+                if (Newtonsoft.Json.Linq.JObject.Parse(text)["errors"] is Newtonsoft.Json.Linq.JArray list)
+                    errors.AddRange(list.Select(x => x.ToString()));
+            }
+            catch (JsonException) { } // ikke alle svar er JSON
+            if (errors.Count == 0 && !response.IsSuccessStatusCode)
+                errors.Add($"HTTP {(int)response.StatusCode} {response.ReasonPhrase}");
+            return errors;
         }
 
         public async Task<string> GetConfigs(string category = null)

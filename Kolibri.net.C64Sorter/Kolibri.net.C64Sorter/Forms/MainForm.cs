@@ -663,10 +663,7 @@ namespace Kolibri.net.C64Sorter
                     }
                     else if (fbd.Exists && (fbd.Name.Contains(".CFG", StringComparison.OrdinalIgnoreCase)))
                     {
-                        SetStatusLabel($"Uploading {fbd.Name} remotely to {_ue2logon}");
-                        string remotePath = _client.FtpUpload(_ue2logon.Hostname, fbd.FullName);
-                        SetStatusLabel($"File uploaded to {remotePath}");
-                        MessageBox.Show($"File uploaded to {remotePath}", fbd.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        await UploadCfgFile(fbd.FullName);
                     }
 
                     else if (fbd.Exists && fbd.Name.Contains(".D64", StringComparison.OrdinalIgnoreCase)
@@ -922,7 +919,7 @@ namespace Kolibri.net.C64Sorter
             }
         }
 
-        private void ConfigurationToolStripMenuItem_Click(object sender, EventArgs e)
+        private async void ConfigurationToolStripMenuItem_Click(object sender, EventArgs e)
         {
             try
             {
@@ -969,28 +966,8 @@ namespace Kolibri.net.C64Sorter
                     }
                     else if (sender.Equals(uploadLocalCfgFileToolStripMenuItem))
                     {
-                        var listing = FTPControllerC64.GetDirectoryListing($"ftp://{_ue2logon.Hostname}/", _ue2logon.Username, _ue2logon.Password);
-                        var tmp = listing.FindAll(x => x.Name.StartsWith("Temp", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
-                        if (tmp != null && fileInfo != null)
-                        {
-                            var ftpUrl = _client.FtpUpload(_ue2logon.Hostname, fileInfo.FullName);
-                            SetStatusLabel($"{fileInfo.Name} uploaded to {ftpUrl}");
-                            _client.MachineMenu(true);
-
-
-                            var res = MessageBox.Show($@"So, now whats weird, you need to go to {ftpUrl} and run the .cfg file. 
-Not only that, you need to load it from flash after that. Want to load for flash after you've loaded? Hit OK.
-I haven't figured this out yet, it seems like you have to hit F5 and choose {"reset from flash"} to make it take....
-Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear flash config"}, load your config file, and restart.
-", "This is something....", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-                            if (res == DialogResult.OK)
-                            {
-                                _client.PutUrl("v1/configs:load_from_flash");
-                                _client.MachineReboot();
-                            }
-
-                        }
-
+                        if (fileInfo != null && fileInfo.Exists)
+                            await UploadCfgFile(fileInfo.FullName);
                     }
                 }
             }
@@ -999,6 +976,46 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
                 SetStatusLabel(ex.Message);
             }
         }
+
+        /// <summary>
+        /// Tar i bruk en cfg-fil på C64, og spør om den også skal lagres til flash.
+        /// </summary>
+        internal async Task UploadCfgFile(string fileName)
+        {
+            if (_client == null) { SetStatusLabel("No IP or Hostname for the Ultimate is set"); return; }
+            var name = Path.GetFileName(fileName);
+            var (sent, problems) = await _client.UploadCfg(fileName, SetStatusLabel);
+            var details = string.Join(Environment.NewLine, problems.Take(20));
+            if (sent == 0)
+            {
+                SetStatusLabel($"{name} was not uploaded");
+                MessageBox.Show(this, details, $"Upload {name}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            SetStatusLabel($"{name}: {sent} categories uploaded, {problems.Count} problem(s)");
+            var question = "The config is now active on the C64, but is lost at the next restart unless it is saved to flash.\r\n\r\nSave it to flash?";
+            if (problems.Count > 0)
+                question = $"Some settings were not accepted:\r\n{details}\r\n\r\n{question}";
+            var icon = problems.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Question;
+            if (MessageBox.Show(this, question, $"Upload {name}", MessageBoxButtons.YesNo, icon) != DialogResult.Yes)
+            {
+                SetStatusLabel($"{name} is active, but not saved to flash");
+                return;
+            }
+
+            try
+            {
+                await _client.SaveConfigToFlash();
+                SetStatusLabel($"{name} uploaded and saved to flash");
+            }
+            catch (Exception ex)
+            {
+                SetStatusLabel("Config was NOT saved to flash");
+                MessageBox.Show(this, $"The config was not saved to flash.\r\n\r\n{ex.Message}", $"Upload {name}", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         Style sectionStyle = new TextStyle(Brushes.DarkBlue, null, FontStyle.Bold);
         Style keyStyle = new TextStyle(Brushes.Brown, null, FontStyle.Regular);
         Style valueStyle = new TextStyle(Brushes.DarkOliveGreen, null, FontStyle.Regular);
@@ -1041,6 +1058,15 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
         // Event handler for when the user releases the mouse button over the form
         private async void MainForm_DragDrop(object sender, DragEventArgs e)
         {
+            // cfg-filer tas i bruk direkte, og skal ikke starte maskinen på nytt
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] dropped && dropped.Length > 0
+                && dropped.All(f => Path.GetExtension(f).Equals(".cfg", StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (var cfg in dropped)
+                    await UploadCfgFile(cfg);
+                return;
+            }
+
             await _client.MachineReboot();
 
             // Extract the file paths from the data
@@ -1382,31 +1408,6 @@ Worst case, copy the config to somewhere else than Temp folder, and do a {"Clear
             else if (sender.Equals(setLocalPrintPathToolStripMenuItem))
             {
                 setLocalPrintPathToolStripMenuItem.ToolTipText = _ue2logon.LocalPrintPath;
-            }
-        }
-
-        private async   void  setExternalFTPAddressToolStripMenuItem_Click(object sender, EventArgs e)
-        { /*
-           * Arnold C64 Archive
-           Adresse: arnold.c64.org
-           Hva det er: Et av de eldste, mest ikoniske og største spillarkivene for Commodore 64. [1] (/goto?url=CAESZAHrOzAVK9JGZ-JfODObIBZu99nWtRLtkFsXCzHDzGu-XZ824KjE6PencEEBv-FCdyqcuRjwjskh_6kkgKb0UrZpsTrlLV7pPMhwyNnnTO4gCQT7bbnAH2t21RlZ_L01YE0dJlk), [2] (/goto?url=CAES0AEB6zswFSQTfroZHWam99J98tChwARobUymcWzbhXUA5VCKUfGQkt8OJNq7X4cuwt-aVxn3Ns4OsACoi2fwixXx5mqKHn0_hg4Mvz0dBPc6anXIJx_mMgu9C958w_ZM3cu13vq2LoBX5dgEv1zZk0Al8547mLBOkXWrMGm2gg6u5YGyAGRPDiADPhM9B3Xwk32r9J0t_i_BYBNNNm8rOwuohQX-IKcIeM2kCWHGWNuPyhG3O0g1dWrljs3bXJRxgzo9xd8UffxMuTdBzMdzn-k0)
-           * Chromance (Gangsta's Paradise)
-           Adresse: c64.rulez.org
-           Hva det er: En svært populær europeisk server som oppdateres hyppig med spill, demoer, magasiner og verktøy. Filene her er ofte ferdig preparert for enheter som Ultimate og SD2IEC. [1] (/goto?url=CAESVgHrOzAVHWQOvBz84oiET0b8j6Q9DJnvHRPC2My38iCeDX06fmfsTaQ9Obyu4kkwTHJm2UGyeSAx-NCAwc3Tb6S__-Kowo2G-iW6XDaurJovM67gQ-bB)
-           * Zimmers CBM Archive
-            Adresse: ftp.zimmers.net 
-           * (Sti: /pub/cbm/)Hva det er: Det ultimate tekniske arkivet. I tillegg til programvare finner du offisielle manualer, firmware-filer, skjemaer og historisk dokumentasjon. [1] (/goto?url=CAESYwHrOzAV_fPlSr_ZLmHsPN9dtwodd5-9esX76XOoLiB5jfaBsdsyfPA8BoNd8WuQ5rXm0wzPwhymCB8RTEAQj9ltnf6CEDSQu5Eps849i_htZ790EmoONjPnEjZ6LeLOTph_Mg), [2] (/goto?url=CAESXAHrOzAVb8Bi8oLB7kfArYRHSsT4k-Ng9C5HmX54GEfxx45Z4WoV4aFebIeuxH8vDYvGpacBFQKAJT9VXfNDfHBJV0cC4Kng652MGm_GSpsHKXnfQhktQrmkzFmS)
-           * FUNet / Nic Funet Archive Mirror
-            Adresse: ftp.giga.or.at
-            (Sti: /pub/c64/)Hva det er: Et av de eldste uavbrutte filarkivene i verden, opprinnelig basert i Finland. Inneholder enorme mengder historisk 8-bit programvare. [1] (/goto?url=CAESbwHrOzAVxZ7rnvrbIEM_oQchasTHGzr5cwp787xlNlS92CLdUJey12QUN6_iKdiHntGXZ8D0ArajHvoVlryxgoEmn8D0Rd7oXH-vx2UQZqeqFsfX28RlrYUc-fhprqaPL_eGSq1oQ_VuSYn_xiXvbA), [2] (/goto?url=CAESYwHrOzAV_fPlSr_ZLmHsPN9dtwodd5-9esX76XOoLiB5jfaBsdsyfPA8BoNd8WuQ5rXm0wzPwhymCB8RTEAQj9ltnf6CEDSQu5Eps849i_htZ790EmoONjPnEjZ6LeLOTph_Mg)*/
-            try
-            {
-               
-            }
-            catch (Exception ex)
-            {
-
-                SetStatusLabel($"{ex.GetType().Name} - {ex.Message}");
             }
         }
     }

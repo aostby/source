@@ -4,6 +4,7 @@ using Kolibri.net.Common.FormUtilities.Forms;
 using Kolibri.net.Common.Utilities;
 using Microsoft.VisualBasic.FileIO;
 using System.Diagnostics;
+using System.Globalization;
 
 namespace Kolibri.net.C64Sorter.Forms
 {
@@ -21,6 +22,7 @@ namespace Kolibri.net.C64Sorter.Forms
         private string _remotePath = "/";
         private DirectoryInfo _localFolder;
         private CancellationTokenSource? _running;
+        private readonly Dictionary<ListView, (int Column, bool Descending)> _sorting = new();
 
         public FTPClientForm(UE2LogOn logon)
         {
@@ -105,17 +107,71 @@ namespace Kolibri.net.C64Sorter.Forms
         private static string FormatSize(long bytes) =>
             bytes < 1024 ? $"{bytes} B" : bytes < 1024 * 1024 ? $"{bytes / 1024.0:0.#} KB" : $"{bytes / 1048576.0:0.#} MB";
 
-        private static void Fill(ListView list, IEnumerable<(string Name, bool IsDirectory, long Size, string Modified, object Tag)> items)
+        private void Fill(ListView list, IEnumerable<(string Name, bool IsDirectory, long Size, string Modified, object Tag)> items)
         {
             list.BeginUpdate();
             list.Items.Clear();
-            foreach (var item in items.OrderBy(i => !i.IsDirectory).ThenBy(i => i.Name, StringComparer.CurrentCultureIgnoreCase))
-                list.Items.Add(new ListViewItem(new[] { item.Name, item.IsDirectory ? "Folder" : FormatSize(item.Size), item.Modified })
+            list.Items.AddRange(Sorted(list, items.Select(item =>
+                new ListViewItem(new[] { item.Name, item.IsDirectory ? "Folder" : FormatSize(item.Size), item.Modified })
                 {
                     Tag = item.Tag,
                     ImageKey = item.IsDirectory ? "folder" : "file"
-                });
+                })));
             list.EndUpdate();
+        }
+
+        /// <summary>Sorterer etter kolonnen som er valgt for listen. Mappene står alltid først, og like verdier sorteres etter navn.</summary>
+        private ListViewItem[] Sorted(ListView list, IEnumerable<ListViewItem> items)
+        {
+            static bool IsFolder(ListViewItem i) => i.Tag is DirectoryInfo or FtpItemDetail { IsDirectory: true };
+            static long Size(ListViewItem i) => i.Tag switch { FileInfo file => file.Length, FtpItemDetail { IsDirectory: false } remote => remote.Size, _ => 0 };
+            static DateTime Modified(ListViewItem i) => i.Tag switch { FileSystemInfo local => local.LastWriteTime, FtpItemDetail remote => ParseFtpDate(remote.Modified), _ => default };
+
+            var (column, descending) = _sorting.GetValueOrDefault(list);
+            var folders = items.OrderBy(i => !IsFolder(i));
+            var names = StringComparer.CurrentCultureIgnoreCase;
+            var sorted = (column, descending) switch
+            {
+                (1, false) => folders.ThenBy(Size),
+                (1, true) => folders.ThenByDescending(Size),
+                (2, false) => folders.ThenBy(Modified),
+                (2, true) => folders.ThenByDescending(Modified),
+                (_, true) => folders.ThenByDescending(i => i.Text, names),
+                _ => folders
+            };
+            return sorted.ThenBy(i => i.Text, names).ToArray();
+        }
+
+        /// <summary>FTP-servere skriver «Dec 27 2026», eller «Dec 27 14:05» uten årstall når filen er ny.</summary>
+        private static DateTime ParseFtpDate(string text)
+        {
+            text = string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            var culture = CultureInfo.InvariantCulture;
+            if (DateTime.TryParseExact(text, "MMM d HH:mm", culture, DateTimeStyles.None, out var recent))
+                return recent > DateTime.Now.AddDays(1) ? recent.AddYears(-1) : recent;
+            string[] formats = { "MMM d yyyy", "MM-dd-yy hh:mmtt", "MM-dd-yyyy hh:mmtt", "MM-dd-yy HH:mm", "MM-dd-yyyy HH:mm" };
+            return DateTime.TryParseExact(text, formats, culture, DateTimeStyles.None, out var date) ? date : default;
+        }
+
+        /// <summary>Et klikk sorterer etter kolonnen, og et klikk til snur rekkefølgen.</summary>
+        private void list_ColumnClick(object? sender, ColumnClickEventArgs e)
+        {
+            var list = (ListView)sender!;
+            var (column, descending) = _sorting.GetValueOrDefault(list);
+            // Som i Utforsker: det største og det nyeste kommer først ved første klikk
+            _sorting[list] = (e.Column, e.Column == column ? !descending : e.Column > 0);
+
+            foreach (ColumnHeader header in list.Columns)
+                header.Text = header.Text.TrimEnd('▲', '▼', ' ') + (header.Index != e.Column ? "" : _sorting[list].Descending ? " ▼" : " ▲");
+
+            var selected = list.SelectedItems.Cast<ListViewItem>().ToList();
+            var items = Sorted(list, list.Items.Cast<ListViewItem>());
+            list.BeginUpdate();
+            list.Items.Clear();
+            list.Items.AddRange(items);
+            foreach (var item in selected) item.Selected = true;
+            list.EndUpdate();
+            if (selected.Count > 0) selected[0].EnsureVisible();
         }
 
         private static bool Confirm(string text) =>
@@ -190,6 +246,12 @@ namespace Kolibri.net.C64Sorter.Forms
         private void contextMenuLocal_Opening(object? sender, System.ComponentModel.CancelEventArgs e)
         {
             menuLocalOpen.Enabled = SelectedLocal.Count == 1;
+            string name = SelectedLocal is [FileInfo file] ? file.Name : string.Empty;
+            bool disk = IsDiskImage(name), cfg = Path.GetExtension(name).Equals(".cfg", StringComparison.OrdinalIgnoreCase);
+            menuLocalGeos.Visible = disk;
+            menuLocalUploadCfg.Visible = cfg;
+            menuLocalUploadCfg.Enabled = _running == null;
+            menuLocalSeparator.Visible = disk || cfg;
             menuLocalDelete.Enabled = SelectedLocal.Count > 0 && _running == null;
         }
 
@@ -204,6 +266,28 @@ namespace Kolibri.net.C64Sorter.Forms
             if (item is DirectoryInfo folder) ShowLocal(folder);
             else StartLocal(new ProcessStartInfo(item.FullName) { UseShellExecute = true });
         }
+
+        /// <summary>Viser geoWrite-dokumentene på det valgte diskbildet.</summary>
+        private void menuLocalGeos_Click(object? sender, EventArgs e)
+        {
+            if (SelectedLocal is not [FileInfo file]) return;
+            try
+            {
+                new GeosDocumentForm(file, _localFolder) { MdiParent = MdiParent }.Show();
+                SetStatus($"Opened {file.Name}");
+            }
+            catch (Exception ex) { SetStatus(ex.Message); }
+        }
+
+        /// <summary>Tar i bruk cfg-filen på C64, på samme måte som i hovedmenyen.</summary>
+        private async void menuLocalUploadCfg_Click(object? sender, EventArgs e)
+        {
+            if (SelectedLocal is not [FileInfo file] || MdiParent is not MainForm main) return;
+            try { await main.UploadCfgFile(file.FullName); }
+            catch (Exception ex) { SetStatus(ex.Message); }
+        }
+
+        private static bool IsDiskImage(string name) => GeosDiskImage.Extensions.Contains(Path.GetExtension(name).ToLowerInvariant());
 
         private void StartLocal(ProcessStartInfo info)
         {
@@ -341,7 +425,7 @@ namespace Kolibri.net.C64Sorter.Forms
         private async void buttonGeos_Click(object? sender, EventArgs e)
         {
             if (_client is not { } client) return;
-            if (SelectedRemote is not [{ IsDirectory: false } item] || !GeosDiskImage.Extensions.Contains(Path.GetExtension(item.Name).ToLowerInvariant()))
+            if (SelectedRemote is not [{ IsDirectory: false } item] || !IsDiskImage(item.Name))
             {
                 SetStatus("Select one D64, D71 or D81 file first.");
                 return;
@@ -477,13 +561,21 @@ namespace Kolibri.net.C64Sorter.Forms
         private void listLocal_DragEnter(object? sender, DragEventArgs e) =>
             e.Effect = _running == null && e.Data?.GetDataPresent(RemoteDragFormat) == true ? DragDropEffects.Copy : DragDropEffects.None;
 
-        private void listRemote_DragEnter(object? sender, DragEventArgs e) =>
-            e.Effect = _running == null && _client != null && e.Data?.GetDataPresent(DataFormats.FileDrop) == true ? DragDropEffects.Copy : DragDropEffects.None;
+        // Tar imot filer og mapper på hele høyre side, både fra listen til venstre og fra Windows Utforsker
+        private void panelRemote_DragEnter(object? sender, DragEventArgs e)
+        {
+            bool files = e.Data?.GetDataPresent(DataFormats.FileDrop) == true;
+            e.Effect = files && _running == null && _client != null ? DragDropEffects.Copy : DragDropEffects.None;
+            if (files && _running == null && _client == null) SetStatus("Press Connect before dropping files here.");
+        }
+
+        // Uten dette går filer som slippes ved siden av listene til hovedvinduet, som starter dem på C64
+        private void FTPClientForm_DragEnter(object? sender, DragEventArgs e) => e.Effect = DragDropEffects.None;
 
         // BeginInvoke slipper programmet det dras fra, før eventuelle spørsmål vises
         private void listLocal_DragDrop(object? sender, DragEventArgs e) => BeginInvoke(async () => await DownloadAsync(SelectedRemote));
 
-        private void listRemote_DragDrop(object? sender, DragEventArgs e)
+        private void panelRemote_DragDrop(object? sender, DragEventArgs e)
         {
             if (e.Data?.GetData(DataFormats.FileDrop) is not string[] paths) return;
             var items = paths.Select(p => Directory.Exists(p) ? (FileSystemInfo)new DirectoryInfo(p) : new FileInfo(p)).ToList();

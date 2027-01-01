@@ -35,7 +35,7 @@ namespace Kolibri.net.C64Sorter.Forms
             UpdateButtons();
         }
 
-        private void UpdateButtons() => checkNorwegian.Enabled = buttonSaveTxt.Enabled = buttonSaveRtf.Enabled = _document != null;
+        private void UpdateButtons() => checkNorwegian.Enabled = buttonSaveTxt.Enabled = buttonSaveRtf.Enabled = buttonPrintPreview.Enabled = _document != null;
 
         private void listDocuments_SelectedIndexChanged(object? sender, EventArgs e)
         {
@@ -75,6 +75,57 @@ namespace Kolibri.net.C64Sorter.Forms
 
         private void buttonSaveRtf_Click(object? sender, EventArgs e) =>
             Save("rtf", "Rich text (*.rtf)|*.rtf", (d, norwegian) => d.ToRtf(norwegian), Encoding.ASCII);
+
+        private void buttonPrintPreview_Click(object? sender, EventArgs e)
+        {
+            if (_document == null) return;
+            try
+            {
+                using var document = new GeoWritePrintDocument(_document, checkNorwegian.Checked);
+                using var preview = new PrintPreviewDialog
+                {
+                    Document = document,
+                    Text = $"Print preview - {_document.Name}",
+                    UseAntiAlias = true,
+                    ShowIcon = false,
+                    StartPosition = FormStartPosition.CenterParent
+                };
+                var area = Screen.FromControl(this).WorkingArea;
+                preview.ClientSize = new Size(Math.Min(900, area.Width - 50), Math.Min(1000, area.Height - 80));
+                LetUserChoosePrinter(preview, document);
+                preview.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                labelStatus.Text = ex.Message;
+                MessageBox.Show(ex.Message, ex.GetType().Name);
+            }
+        }
+
+        /// <summary>Utskriftsknappen i dialogen fra Windows skriver rett til standardskriveren. Her får brukeren velge skriver først.</summary>
+        private void LetUserChoosePrinter(PrintPreviewDialog preview, GeoWritePrintDocument document)
+        {
+            var toolbar = preview.Controls.OfType<ToolStrip>().First();
+            var original = toolbar.Items[0];
+            var print = new ToolStripButton("Print...", original.Image) { Name = "buttonPrint" };
+            print.Click += (_, _) =>
+            {
+                try
+                {
+                    using var dialog = new PrintDialog { Document = document, UseEXDialog = true };
+                    if (dialog.ShowDialog(preview) != DialogResult.OK) return;
+                    document.Print();
+                    labelStatus.Text = $"Sent {document.DocumentName} to {document.PrinterSettings.PrinterName}";
+                }
+                catch (Exception ex)
+                {
+                    labelStatus.Text = ex.Message;
+                    MessageBox.Show(preview, ex.Message, ex.GetType().Name);
+                }
+            };
+            original.Visible = false;
+            toolbar.Items.Insert(0, print);
+        }
 
         private void buttonInstallFonts_Click(object? sender, EventArgs e)
         {

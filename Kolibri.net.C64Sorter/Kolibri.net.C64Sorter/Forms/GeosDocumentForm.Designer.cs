@@ -36,6 +36,7 @@
             checkNorwegian = new CheckBox();
             buttonSaveTxt = new Button();
             buttonSaveRtf = new Button();
+            buttonPrintPreview = new Button();
             buttonInstallFonts = new Button();
             statusStrip = new StatusStrip();
             labelStatus = new ToolStripStatusLabel();
@@ -92,6 +93,7 @@
             panelButtons.AutoSize = true;
             panelButtons.Controls.Add(buttonSaveTxt);
             panelButtons.Controls.Add(buttonSaveRtf);
+            panelButtons.Controls.Add(buttonPrintPreview);
             panelButtons.Controls.Add(buttonInstallFonts);
             panelButtons.Controls.Add(checkNorwegian);
             panelButtons.Dock = DockStyle.Top;
@@ -114,6 +116,14 @@
             buttonSaveRtf.UseVisualStyleBackColor = true;
             buttonSaveRtf.Click += buttonSaveRtf_Click;
             // 
+            // buttonPrintPreview
+            // 
+            buttonPrintPreview.AutoSize = true;
+            buttonPrintPreview.Name = "buttonPrintPreview";
+            buttonPrintPreview.Text = "Print preview...";
+            buttonPrintPreview.UseVisualStyleBackColor = true;
+            buttonPrintPreview.Click += buttonPrintPreview_Click;
+            // 
             // buttonInstallFonts
             // 
             buttonInstallFonts.AutoSize = true;
@@ -127,7 +137,7 @@
             checkNorwegian.Anchor = AnchorStyles.Left;
             checkNorwegian.AutoSize = true;
             checkNorwegian.Name = "checkNorwegian";
-            checkNorwegian.Text = "Norwegian letters ( ; : @  =  æ ø å )";
+            checkNorwegian.Text = "Norwegian letters (æ ø å)";
             checkNorwegian.UseVisualStyleBackColor = true;
             checkNorwegian.CheckedChanged += checkNorwegian_CheckedChanged;
             // 
@@ -176,6 +186,7 @@
         private CheckBox checkNorwegian;
         private Button buttonSaveTxt;
         private Button buttonSaveRtf;
+        private Button buttonPrintPreview;
         private Button buttonInstallFonts;
         private StatusStrip statusStrip;
         private ToolStripStatusLabel labelStatus;

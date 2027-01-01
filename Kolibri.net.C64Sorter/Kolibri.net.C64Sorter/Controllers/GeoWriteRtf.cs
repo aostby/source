@@ -59,20 +59,75 @@ namespace Kolibri.net.C64Sorter.Controllers
             return Uri.TryCreate(address, UriKind.Absolute, out var uri) ? uri : null;
         }
 
-        public static string Create(List<Paragraph> header, List<Paragraph> body, List<Paragraph> footer)
+        /// <summary>Delene av et dokument som skal skrives ut. Hver del av Body begynner på en ny side, og Width er i twips.</summary>
+        public sealed record PrintParts(Func<int, string>? Header, List<string> Body, Func<int, string>? Footer, int Width);
+
+        public static PrintParts CreateForPrint(List<Paragraph> header, List<Paragraph> body, List<Paragraph> footer)
         {
-            var all = header.Concat(body).Concat(footer).ToList();
+            var (fonts, width, scale) = LayoutOf(header.Concat(body).Concat(footer).ToList());
+            string Part(List<Paragraph> part) => Start(fonts) + Paragraphs(part, fonts, width, scale) + "}";
+            Func<int, string>? OnPage(List<Paragraph> part)
+            {
+                if (!HasText(part)) return null;
+                string rtf = Part(part);
+                return page => rtf.Replace("PAGE", page.ToString());
+            }
+            return new(OnPage(header), SplitPages(body).Select(Part).ToList(), OnPage(footer), width);
+        }
+
+        /// <summary>Deler teksten ved sideskiftene.</summary>
+        private static List<List<Paragraph>> SplitPages(List<Paragraph> paragraphs)
+        {
+            var pages = new List<List<Paragraph>> { new() };
+            foreach (var paragraph in paragraphs)
+            {
+                var current = new Paragraph { Ruler = paragraph.Ruler };
+                bool split = false;
+                foreach (var run in paragraph.Runs)
+                {
+                    var texts = run.Text.Split(PageBreak);
+                    for (int i = 0; i < texts.Length; i++)
+                    {
+                        if (i > 0)
+                        {
+                            pages[^1].Add(current);
+                            pages.Add(new());
+                            current = new Paragraph { Ruler = paragraph.Ruler };
+                            split = true;
+                        }
+                        if (texts[i].Length > 0) current.Runs.Add(run with { Text = texts[i] });
+                    }
+                }
+                // Linjeskiftet rett etter et sideskift skal ikke gi en tom linje øverst på neste side
+                if (!split || current.Runs.Count > 0) pages[^1].Add(current);
+            }
+            if (pages.Count > 1 && pages[^1].Count == 0) pages.RemoveAt(pages.Count - 1);
+            return pages;
+        }
+
+        private static (List<Font> Fonts, int Width, int Scale) LayoutOf(List<Paragraph> all)
+        {
             var fonts = all.SelectMany(p => p.Runs).Select(r => FontOf(r.Format)).Append(DefaultFont).Distinct().ToList();
             int dots = Math.Clamp(all.Select(p => p.Ruler.Right + 1).DefaultIfEmpty(480).Max(), 240, 640);
             // geoWrite regner 80 punkter per tomme. Smale dokumenter er satt opp for skrivere med 60, som MPS-801
             int scale = 1440 / (dots <= 320 ? 60 : 80);
-            int width = dots * scale;
-            int margin = (PaperWidth - width) / 2;
+            return (fonts, dots * scale, scale);
+        }
 
+        private static StringBuilder Start(List<Font> fonts)
+        {
             var rtf = new StringBuilder(@"{\rtf1\ansi\ansicpg1252\deff0{\fonttbl");
             for (int i = 0; i < fonts.Count; i++) 
                 rtf.Append($@"{{\f{i}\fnil {(fonts[i].Fallback is { } other ? $@"{{\*\falt {other}}}" : "")}{fonts[i].Name};}}");
             rtf.Append(@"}{\colortbl;\red0\green0\blue0;\red255\green255\blue255;\red0\green0\blue238;}").AppendLine();
+            return rtf;
+        }
+
+        public static string Create(List<Paragraph> header, List<Paragraph> body, List<Paragraph> footer)
+        {
+            var (fonts, width, scale) = LayoutOf(header.Concat(body).Concat(footer).ToList());
+            int margin = (PaperWidth - width) / 2;
+            var rtf = Start(fonts);
             rtf.Append($@"\paperw{PaperWidth}\paperh{PaperHeight}\margl{margin}\margr{margin}\margt1134\margb1134").AppendLine();
             if (HasText(header)) rtf.Append(@"{\header ").Append(WithPageNumber(Paragraphs(header, fonts, width, scale))).AppendLine("}");
             if (HasText(footer)) rtf.Append(@"{\footer ").Append(WithPageNumber(Paragraphs(footer, fonts, width, scale))).AppendLine("}");

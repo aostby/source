@@ -35,6 +35,8 @@
             toolStripStatusLabelStatus = new ToolStripLabel();
             toolStripButton1 = new ToolStripDropDownButton();
             downloadCFGToolStripMenuItem = new ToolStripMenuItem();
+            toolStripButtonSaveToFlash = new ToolStripButton();
+            toolStripButtonUploadCfg = new ToolStripButton();
             imageListIcons = new ImageList(components);
             dataGridView1 = new DataGridView();
             splitContainer1 = new SplitContainer();
@@ -60,12 +62,13 @@
             // toolStrip1
             // 
             toolStrip1.Dock = DockStyle.Bottom;
-            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelStatus, toolStripButton1 });
+            toolStrip1.Items.AddRange(new ToolStripItem[] { toolStripStatusLabelStatus, toolStripButton1, toolStripButtonSaveToFlash, toolStripButtonUploadCfg });
             toolStrip1.Location = new Point(0, 425);
             toolStrip1.Name = "toolStrip1";
             toolStrip1.Size = new Size(800, 25);
             toolStrip1.TabIndex = 1;
             toolStrip1.Text = "toolStrip1";
+            toolStrip1.Resize += toolStrip1_Resize;
             // 
             // toolStripStatusLabelStatus
             // 
@@ -89,6 +92,29 @@
             downloadCFGToolStripMenuItem.Name = "downloadCFGToolStripMenuItem";
             downloadCFGToolStripMenuItem.Size = new Size(180, 22);
             downloadCFGToolStripMenuItem.Text = "Download CFG";
+            // 
+            // toolStripButtonSaveToFlash
+            // 
+            toolStripButtonSaveToFlash.Alignment = ToolStripItemAlignment.Right;
+            toolStripButtonSaveToFlash.Enabled = false;
+            toolStripButtonSaveToFlash.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            toolStripButtonSaveToFlash.Name = "toolStripButtonSaveToFlash";
+            toolStripButtonSaveToFlash.Overflow = ToolStripItemOverflow.Never;
+            toolStripButtonSaveToFlash.Size = new Size(114, 22);
+            toolStripButtonSaveToFlash.Text = "Save config to C64";
+            toolStripButtonSaveToFlash.ToolTipText = "Save the current configuration to flash on the Ultimate, so it is kept after a restart";
+            toolStripButtonSaveToFlash.Click += toolStripButtonSaveToFlash_Click;
+            // 
+            // toolStripButtonUploadCfg
+            // 
+            toolStripButtonUploadCfg.Alignment = ToolStripItemAlignment.Right;
+            toolStripButtonUploadCfg.DisplayStyle = ToolStripItemDisplayStyle.Text;
+            toolStripButtonUploadCfg.Name = "toolStripButtonUploadCfg";
+            toolStripButtonUploadCfg.Overflow = ToolStripItemOverflow.Never;
+            toolStripButtonUploadCfg.Size = new Size(80, 22);
+            toolStripButtonUploadCfg.Text = "Upload CFG...";
+            toolStripButtonUploadCfg.ToolTipText = "Load a .cfg file from this PC and apply it to the C64. Use 'Save config to C64' afterwards to keep it";
+            toolStripButtonUploadCfg.Click += toolStripButtonUploadCfg_Click;
             // 
             // imageListIcons
             // 
@@ -195,5 +221,7 @@
         private FastColoredTextBoxNS.FastColoredTextBox fastColoredTextBox1;
         private ToolStripDropDownButton toolStripButton1;
         private ToolStripMenuItem downloadCFGToolStripMenuItem;
+        private ToolStripButton toolStripButtonSaveToFlash;
+        private ToolStripButton toolStripButtonUploadCfg;
     }
 }
