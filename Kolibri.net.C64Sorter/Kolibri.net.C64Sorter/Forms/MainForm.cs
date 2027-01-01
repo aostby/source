@@ -768,7 +768,7 @@ namespace Kolibri.net.C64Sorter
         {
             try
             {
-                Form form = new net.Common.FormUtilities.Forms.WebBrowserForm("https://github.com/aostby/source/blob/main/README.md#brukerveiledning");
+                Form form = new net.Common.FormUtilities.Forms.WebBrowserForm("https://github.com/aostby/source/blob/main/README.md#user-guide");
                 form.MdiParent = this;
                 form.Show();
 
