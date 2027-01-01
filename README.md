@@ -112,7 +112,7 @@ RUN
 - **About:** om programmet, og lenker til dem som har laget det programmet bygger på.
 
 ### Versjonshistorikk
-#### Neste versjon (ikke utgitt ennå)
+#### [3.18](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.18) – 1. januar 2027
 - **Innstillinger:** endringer kan lagres til flash, så de varer etter omstart. Cfg-filer lastes opp gjennom API-et.
 - **GEOS:** egen meny, utskrift med forhåndsvisning, og riktig æ, ø og å i dokumenter skrevet med norske GEOS-fonter.
 - **FTP-klient:** dra og slipp fra Utforsker, sorterbare kolonner, og høyreklikk for å åpne GEOS-disker eller ta i bruk cfg-filer.
