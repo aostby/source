@@ -127,7 +127,7 @@
             checkNorwegian.Anchor = AnchorStyles.Left;
             checkNorwegian.AutoSize = true;
             checkNorwegian.Name = "checkNorwegian";
-            checkNorwegian.Text = "Norwegian letters ( ; : @  =  æ ø å )";
+            checkNorwegian.Text = "Norwegian letters (æ ø å)";
             checkNorwegian.UseVisualStyleBackColor = true;
             checkNorwegian.CheckedChanged += checkNorwegian_CheckedChanged;
             // 
