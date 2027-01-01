@@ -49,7 +49,7 @@ Sorts files on the PC. The files are moved, so make a backup first.
   - *Current Folder* and *Files Found* show the selected folder and the number of files. *Select Folder* changes the folder.
   - *Organize files by C64 extensions* makes a folder for each file type, with subfolders by first letter.
   - *Alphabetize current folder by filenames* sorts all C64 files by first letter.
-  - *Flatten C64 files to current folder* gathers all C64 files in the selected folder. Files with a name that is already taken are left where they are. Empty folders are deleted, also in the folders next to the selected one.
+  - *Flatten C64 files to current folder* gathers all C64 files in the selected folder. Files with a name that is already taken are left where they are. Empty folders inside the selected folder are deleted.
   - Avoid this on folders where pictures and other files belong with the C64 files.
 - **Show contents > D64 Folders:** makes a CSV file with the contents of all D64 disks in a folder. Useful when you have copied your floppy collection with UltiCopy on the UE2 and have files from `A01.d64` to `Z99.d64`. Open the CSV file in LibreOffice or another spreadsheet to sort and search.
 
@@ -112,6 +112,9 @@ RUN
 - **About:** about the program, and links to those who made what the program builds on.
 
 ### Version history
+#### [3.19](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.19) – January 1, 2027
+- **Flatten** in Extension Organizer and Amiga ZIP archives sorter only deletes empty folders inside the selected folder. Before, it also deleted empty folders next to it.
+
 #### [3.18](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.18) – January 1, 2027
 - **Settings:** changes can be saved to flash, so they last after a restart. Cfg files are uploaded through the API.
 - **GEOS:** its own menu, printing with a preview, and correct æ, ø and å in documents written with Norwegian GEOS fonts.
