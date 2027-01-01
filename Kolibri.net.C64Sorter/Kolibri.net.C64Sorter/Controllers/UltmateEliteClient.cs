@@ -29,7 +29,9 @@ namespace Kolibri.net.C64Sorter.Controllers
         public UltmateEliteClient(string clientName)
         {
             _clientName = clientName;
-            _httpClient = new HttpClient();
+            // Ultimate har plass til få forbindelser og avviser nye når gamle blir stående åpne.
+            // Med levetid null lukkes hver forbindelse så snart svaret er lest
+            _httpClient = new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.Zero });
             _httpClient.BaseAddress = new Uri($"http://{_clientName}/"); // Replace with your API base URL
             _httpClient.DefaultRequestHeaders.Accept.Clear();
             _httpClient.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));

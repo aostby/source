@@ -185,7 +185,7 @@ namespace Kolibri.net.C64Sorter.Forms
         {
             Dictionary<string, string> dictionary = new Dictionary<string, string>();
             var url = ApiUrls.GetConfigCategory(_ue2logon.Hostname, HttpUtility.UrlEncode(nodeName));
-            HttpClient client = new HttpClient();
+            using HttpClient client = new HttpClient();
             string jsonString = await client.GetStringAsync(url);
 
             //    e.Node.Tag = url;
