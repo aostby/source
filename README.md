@@ -112,6 +112,12 @@ RUN
 - **About:** about the program, and links to those who made what the program builds on.
 
 ### Version history
+#### [3.20](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.20) – January 1, 2027
+- **Saved scripts:** two new scripts under Color. "Border cycle" steps the border through all 16 colors, and "Raster bars" rolls striped color bars over it. Press RUN/STOP to stop them.
+- **Saved scripts:** "Summar paa Saetra" under Input prints a Norwegian rhyme.
+- **Poke scripts:** "Count", "Sound" and "Keyboard test" are now sent as one program instead of being typed in, so characters cannot be lost and lines from an earlier program do not interfere.
+- **Connection to the Ultimate:** connections are closed after use. Before, each script left one open, and after a few the Ultimate refused new ones until the program was closed.
+
 #### [3.19](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.19) – January 1, 2027
 - **Flatten** in Extension Organizer and Amiga ZIP archives sorter only deletes empty folders inside the selected folder. Before, it also deleted empty folders next to it.
 
