@@ -1,88 +1,88 @@
 # source
-Kildearkiv for Kolibri
+Source archive for Kolibri
 
 ## Kolibri C64Sorter
-Windows-program for Commodore 64-filer, og for Ultimate 64 og Ultimate II+ på nettverket.
+Windows program for Commodore 64 files, and for the Ultimate 64 and Ultimate II+ on your network.
 
-**[Last ned nyeste versjon](https://github.com/aostby/source/releases/latest)** (64-bits Windows, .NET følger med). Pakk ut zip-filen og kjør exe-filen. La mappen `Resources` ligge ved siden av.
+**[Download the latest version](https://github.com/aostby/source/releases/latest)** (64-bit Windows, .NET is included). Unzip the file and run the exe file. Keep the `Resources` folder next to it.
 
-Se [Brukerveiledning](#brukerveiledning) for hvordan programmet brukes, og [Versjonshistorikk](#versjonshistorikk) for hva som er nytt.
+See the [User guide](#user-guide) for how to use the program, and the [Version history](#version-history) for what is new.
 
-### Kom i gang
-1. Slå på nettverk på Ultimate-maskinen.
-2. Velg **File > Set C64U Hostname (IP)** og skriv inn IP-adressen. Brukernavn og passord kan stå tomme.
+### Getting started
+1. Turn on networking on the Ultimate.
+2. Choose **File > Set C64U Hostname (IP)** and enter the IP address. User name and password can be left blank.
 
-### Funksjoner
-- **Sortering:** ordner C64-filer etter type og forbokstav, samler filer fra mange mapper i én, sletter tomme mapper og sorterer ZIP-arkiver for Amiga. Ta en sikkerhetskopi først: filene flyttes, og «Single file categorizer» erstatter filer med samme navn i målmappen.
-- **Innhold på disker:** lager en CSV-liste over innholdet i alle D64-filene i en mappe, og søker etter filer i dem.
-- **Ultimate:** starter PRG, CRT og diskfiler, monterer disker, spiller SID og MOD, viser video, styrer volumet og kan starte på nytt, pause eller slå av maskinen.
-- **FTP TreeView:** viser filene på Ultimate som et tre. Dobbeltklikk for å starte en fil.
-- **Innstillinger:** viser og endrer innstillingene på Ultimate, og tar i bruk cfg-filer.
-- **Kommandoer og skript:** sender BASIC-kommandoer og skript til maskinen. Spesialtegn og PETSCII støttes ikke.
-- **FTP-klient:** PC-en på den ene siden og Ultimate på den andre. Brukernavn og passord er valgfritt.
-- **Utskrifter til tekst:** leser PNG-utskrifter fra GEOS med tekstgjenkjenning, og setter inn æ, ø og å.
-- **geoWrite-dokumenter:** åpner dem fra D64, D71 og D81, og lagrer som TXT eller RTF med GEOS-lignende fonter.
-- **Verktøy og lenker:** egne menyer som du kan endre i programmet.
+### Features
+- **Sorting:** organizes C64 files by type and first letter, gathers files from many folders into one, deletes empty folders and sorts ZIP archives for the Amiga. Make a backup first: the files are moved, and "Single file categorizer" replaces files with the same name in the target folder.
+- **Disk contents:** makes a CSV list of the contents of all D64 files in a folder, and searches for files in them.
+- **Ultimate:** runs PRG, CRT and disk images, mounts disks, plays SID and MOD, shows video, controls the volume, and can restart, pause or power off the machine.
+- **FTP TreeView:** shows the files on the Ultimate as a tree. Double-click to start a file.
+- **Settings:** shows and changes the settings on the Ultimate, and applies cfg files.
+- **Commands and scripts:** sends BASIC commands and scripts to the machine. Special characters and PETSCII are not supported.
+- **FTP client:** the PC on one side and the Ultimate on the other. User name and password are optional.
+- **Printouts to text:** reads PNG printouts from GEOS with text recognition, and puts the Norwegian letters æ, ø and å back.
+- **geoWrite documents:** opens them from D64, D71 and D81, and saves them as TXT or RTF with GEOS-like fonts.
+- **Tools and links:** your own menus, which you can edit in the program.
 
-### Brukerveiledning
-UE2 er kort for Ultimate Elite II. Skjermbildene er fra versjon 1.0.0, så menyene har fått flere valg siden.
+### User guide
+UE2 is short for Ultimate Elite II. The screenshots are from version 1.0.0, so the menus have more items now.
 
 #### File
-![File-menyen og vinduet der IP-adressen skrives inn](Kolibri.net.C64Sorter/docs/images/file-hostname.jpg)
+![The File menu and the window for entering the IP address](Kolibri.net.C64Sorter/docs/images/file-hostname.jpg)
 
-- **Set C64U Hostname (IP):** adressen til UE2 på nettverket. Bruk IP-adressen, det er den som er testet. Brukernavn og passord fylles bare ut hvis UE2 krever det. Programmet er laget for et hjemmenett bak brannmur, og er ikke prøvd over WiFi.
-- **Open Resourses folder:** åpner mappen med innstillinger, ikoner og skript. Ikonene kan byttes ut med dine egne.
-- **Remove Empty Directories:** sletter alle mapper uten filer, også nedover i undermappene. Store mapper tar tid.
-- **Print...:** UE2 kan etterligne en skriver og lagre utskriftene som PNG-filer. Her henter du dem fra UE2, og skriver dem ut på en vanlig skriver med forhåndsvisning eller gjør dem om til tekst.
-- **FTP Client:** flytter filer mellom PC-en og UE2, for eksempel utskriftene. Overføring til og fra UE2 går sakte.
-- **FTP Client (external):** starter et eget FTP-program fra Tools-menyen i stedet.
+- **Set C64U Hostname (IP):** the address of the UE2 on your network. Use the IP address, as that is what has been tested. Only fill in user name and password if the UE2 requires them. The program is made for a home network behind a firewall, and has not been tried over WiFi.
+- **Open Resourses folder:** opens the folder with settings, icons and scripts. You can replace the icons with your own.
+- **Remove Empty Directories:** deletes all folders without files, including subfolders. Large folders take time.
+- **Print...:** the UE2 can emulate a printer and save the printouts as PNG files. Here you get them from the UE2, and print them on a regular printer with a preview, or turn them into text.
+- **FTP Client:** moves files between the PC and the UE2, for example the printouts. Transfers to and from the UE2 are slow.
+- **FTP Client (external):** starts a separate FTP program from the Tools menu instead.
 
 #### Organize Files
-![Organize Files-menyen](Kolibri.net.C64Sorter/docs/images/organize-files.jpg)
+![The Organize Files menu](Kolibri.net.C64Sorter/docs/images/organize-files.jpg)
 
-Sortering av filer på PC-en. Filene flyttes, så ta en sikkerhetskopi først.
-- **Single file categorizer (PC):** fordeler filene i én mappe på undermapper etter type. Nyttig for en rotete nedlastingsmappe. Undermapper blir ikke tatt med, og filer med samme navn i målmappen erstattes.
-- **Extension Organizer (C64):** for store samlinger av C64-filer. Tar med alle undermapper.
+Sorts files on the PC. The files are moved, so make a backup first.
+- **Single file categorizer (PC):** sorts the files in one folder into subfolders by type. Useful for a messy download folder. Subfolders are not included, and files with the same name in the target folder are replaced.
+- **Extension Organizer (C64):** for large collections of C64 files. Includes all subfolders.
 
   ![Extension Organizer](Kolibri.net.C64Sorter/docs/images/extension-organizer.jpg)
 
-  - *Current Folder* og *Files Found* viser valgt mappe og antall filer. *Select Folder* bytter mappe.
-  - *Organize files by C64 extensions* lager en mappe for hver filtype, med undermapper etter forbokstav.
-  - *Alphabetize current folder by filenames* fordeler alle C64-filer etter forbokstav.
-  - *Flatten C64 files to current folder* samler alle C64-filer i den valgte mappen. Filer med et navn som er brukt fra før, blir liggende. Tomme mapper slettes, også i mappene ved siden av den valgte.
-  - Unngå dette på mapper der bilder og andre filer hører sammen med C64-filene.
-- **Show contents > D64 Folders:** lager en CSV-fil med innholdet på alle D64-diskene i en mappe. Nyttig når du har kopiert diskettsamlingen med UltiCopy på UE2 og har filer fra `A01.d64` til `Z99.d64`. Åpne CSV-filen i LibreOffice eller et annet regneark for å sortere og søke.
+  - *Current Folder* and *Files Found* show the selected folder and the number of files. *Select Folder* changes the folder.
+  - *Organize files by C64 extensions* makes a folder for each file type, with subfolders by first letter.
+  - *Alphabetize current folder by filenames* sorts all C64 files by first letter.
+  - *Flatten C64 files to current folder* gathers all C64 files in the selected folder. Files with a name that is already taken are left where they are. Empty folders are deleted, also in the folders next to the selected one.
+  - Avoid this on folders where pictures and other files belong with the C64 files.
+- **Show contents > D64 Folders:** makes a CSV file with the contents of all D64 disks in a folder. Useful when you have copied your floppy collection with UltiCopy on the UE2 and have files from `A01.d64` to `Z99.d64`. Open the CSV file in LibreOffice or another spreadsheet to sort and search.
 
-  ![UltiCopy i menyen på Ultimate 64-II](Kolibri.net.C64Sorter/docs/images/ulticopy.jpg)
+  ![UltiCopy in the Ultimate 64-II menu](Kolibri.net.C64Sorter/docs/images/ulticopy.jpg)
 
-- **Show contents > Search (in .d64 files):** søker etter et filnavn, eller en del av det, på alle D64-diskene i en mappe. Treffene kan vises som CSV-fil eller tabell, eller du kan åpne diskene.
+- **Show contents > Search (in .d64 files):** searches for a file name, or part of one, on all D64 disks in a folder. The results can be shown as a CSV file or a table, or you can open the disks.
 
-  ![Søk etter filer på D64-disker](Kolibri.net.C64Sorter/docs/images/search-d64.jpg)
+  ![Searching for files on D64 disks](Kolibri.net.C64Sorter/docs/images/search-d64.jpg)
 
-- **Browse local files:** åpner Utforsker.
-- **Amiga ZIP archives sorter:** sorterer ZIP-arkiver for Amiga.
+- **Browse local files:** opens Explorer.
+- **Amiga ZIP archives sorter:** sorts ZIP archives for the Amiga.
 
 #### Ultimate Elite II
-![Ultimate Elite II-menyen](Kolibri.net.C64Sorter/docs/images/ultimate-menu.jpg)
+![The Ultimate Elite II menu](Kolibri.net.C64Sorter/docs/images/ultimate-menu.jpg)
 
-- **Machine:** åpner menyen på UE2, og kan starte på nytt (*Reset* og *Reboot*), ta pause, fortsette og slå av maskinen.
-- **Configuration:** volum (også med volumtastene på tastaturet), video, innstillinger og cfg-filer. Volumet er bare prøvd med den innebygde høyttaleren.
-- **Run... > FTP TreeView:** viser filene på UE2 som et tre. Dobbeltklikk for å starte et program, et spill eller en sang. Diskstasjonene på UE2 må være satt opp for det, for eksempel med JiffyDOS eller DolphinDOS. Bruker du Action Replay, må den være aktiv.
+- **Machine:** opens the menu on the UE2, and can restart (*Reset* and *Reboot*), pause, resume and power off the machine.
+- **Configuration:** volume (also with the volume keys on the keyboard), video, settings and cfg files. The volume has only been tried with the internal speaker.
+- **Run... > FTP TreeView:** shows the files on the UE2 as a tree. Double-click to start a program, a game or a song. The drives on the UE2 must be set up for it, for example with JiffyDOS or DolphinDOS. If you use an Action Replay, it must be active.
 
-  ![Run-menyen](Kolibri.net.C64Sorter/docs/images/run-menu.jpg)
+  ![The Run menu](Kolibri.net.C64Sorter/docs/images/run-menu.jpg)
 
-- **Run... > All files, PRG or CRT, D64 …, SID or MOD:** starter en fil fra PC-en. Diskfiler legges først i Temp-mappen på UE2. Der ligger de til maskinen slås av, og du finner dem igjen i FTP TreeView.
-- **Mount...:** setter inn en diskfil uten å starte den.
-- **Ultimate 64-II HTTP Server:** åpner nettsiden til UE2.
+- **Run... > All files, PRG or CRT, D64 …, SID or MOD:** starts a file from the PC. Disk images are first copied to the Temp folder on the UE2. They stay there until the machine is powered off, and you can find them in FTP TreeView.
+- **Mount...:** inserts a disk image without starting it.
+- **Ultimate 64-II HTTP Server:** opens the web page of the UE2.
 
 #### Send Command
-- **Command...:** sender én kommando, for eksempel `RUN`, en `POKE` eller `SYS 64738`.
+- **Command...:** sends one command, for example `RUN`, a `POKE` or `SYS 64738`.
 
-  ![Vinduet for å sende en kommando](Kolibri.net.C64Sorter/docs/images/send-command.jpg)
+  ![The window for sending a command](Kolibri.net.C64Sorter/docs/images/send-command.jpg)
 
-- **Script:** sender flere linjer. Spesialtegn og PETSCII støttes ikke, så hold det enkelt:
+- **Script:** sends several lines. Special characters and PETSCII are not supported, so keep it simple:
 
-  ![Skriptvinduet](Kolibri.net.C64Sorter/docs/images/script.jpg)
+  ![The script window](Kolibri.net.C64Sorter/docs/images/script.jpg)
 
 ```basic
 NEW
@@ -91,7 +91,7 @@ NEW
 RUN
 ```
 
-Eller test SID-brikken:
+Or test the SID chip:
 
 ```basic
 NEW
@@ -101,48 +101,48 @@ NEW
 RUN
 ```
 
-- **Saved scripts:** ferdige skript som følger med programmet.
+- **Saved scripts:** ready-made scripts that come with the program.
 
 #### GEOS
-- **GEOS disk as TXT/RTF:** åpner geoWrite-dokumenter fra en diskfil, og lagrer eller skriver dem ut.
+- **GEOS disk as TXT/RTF:** opens geoWrite documents from a disk image, and saves or prints them.
 
-#### Tools, Window og About
-- **Tools:** starter andre programmer. Stiene er eksempler. Rett dem med **Edit tools...**, eller i `tools.json` i Resources-mappen. Ta en kopi av filen før du endrer den for hånd.
-- **Window:** bestemmer hvordan vinduene plasseres i programmet.
-- **About:** om programmet, og lenker til dem som har laget det programmet bygger på.
+#### Tools, Window and About
+- **Tools:** starts other programs. The paths are examples. Change them with **Edit tools...**, or in `tools.json` in the Resources folder. Make a copy of the file before you edit it by hand.
+- **Window:** controls how the windows are arranged in the program.
+- **About:** about the program, and links to those who made what the program builds on.
 
-### Versjonshistorikk
-#### [3.18](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.18) – 1. januar 2027
-- **Innstillinger:** endringer kan lagres til flash, så de varer etter omstart. Cfg-filer lastes opp gjennom API-et.
-- **GEOS:** egen meny, utskrift med forhåndsvisning, og riktig æ, ø og å i dokumenter skrevet med norske GEOS-fonter.
-- **FTP-klient:** dra og slipp fra Utforsker, sorterbare kolonner, og høyreklikk for å åpne GEOS-disker eller ta i bruk cfg-filer.
-- Menyvalget «Set FTP address» er fjernet, fordi det ikke gjorde noe.
-- **About C64Sorter** åpner brukerveiledningen på GitHub i stedet for PDF-manualen.
+### Version history
+#### [3.18](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.18) – January 1, 2027
+- **Settings:** changes can be saved to flash, so they last after a restart. Cfg files are uploaded through the API.
+- **GEOS:** its own menu, printing with a preview, and correct æ, ø and å in documents written with Norwegian GEOS fonts.
+- **FTP client:** drag and drop from Explorer, sortable columns, and right-click to open GEOS disks or apply cfg files.
+- The menu item "Set FTP address" is removed, because it did nothing.
+- **About C64Sorter** opens the user guide on GitHub instead of the PDF manual.
 
-#### [3.17](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.17) – 30. desember 2026
-- **FTP-klient:** PC-siden starter i mappen `LocalPrintPath` fra innstillingene. Finnes den ikke, prøves samme sti på andre disker, så nærmeste mappe over, og til slutt Dokumenter.
+#### [3.17](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.17) – December 30, 2026
+- **FTP client:** the PC side starts in the `LocalPrintPath` folder from the settings. If it is missing, the same path is tried on other drives, then the nearest parent folder, and finally Documents.
 
-#### [3.16](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.16) – 30. desember 2026
-- **Utskrifter til tekst:** File > Print > as TXT leser PNG-utskrifter fra GEOS.
-- **FTP-klient:** ny, innebygd klient med PC-side og Ultimate-side.
-- **geoWrite-dokumenter:** åpnes fra D64, D71 og D81, og lagres som TXT eller RTF.
-- **Kommet til siden 2.0.0:** meny for lagrede skript, redigering av verktøy og lenker i programmet, sortering av ZIP-arkiver for Amiga, og overgang til .NET 10.
+#### [3.16](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.16) – December 30, 2026
+- **Printouts to text:** File > Print > as TXT reads PNG printouts from GEOS.
+- **FTP client:** new, built-in client with a PC side and an Ultimate side.
+- **geoWrite documents:** opened from D64, D71 and D81, and saved as TXT or RTF.
+- **Added since 2.0.0:** menu for saved scripts, editing of tools and links in the program, sorting of ZIP archives for the Amiga, and the move to .NET 10.
 
-#### 2.0.0 – 27. januar 2026
-- **Innstillinger:** vise og endre innstillingene på Ultimate, og lagre dem som cfg-fil på PC-en. Cfg-filer kunne kopieres over, men måtte startes på maskinen.
-- **Video:** videostrømmen fra Ultimate kan slås av og på.
-- **Ultimate:** montering av disker, menyknapp og snarvei til maskinens egen nettside.
-- **Utskrift:** valg av skriver.
+#### 2.0.0 – January 27, 2026
+- **Settings:** show and change the settings on the Ultimate, and save them as a cfg file on the PC. Cfg files could be copied over, but had to be started on the machine.
+- **Video:** the video stream from the Ultimate can be turned on and off.
+- **Ultimate:** mounting of disks, a menu button and a shortcut to the machine's own web page.
+- **Printing:** choice of printer.
 
-#### 1.0.0 – 3. januar 2026
-- Første versjon: sortering, innhold og søk i D64-filer, fjernstyring, volum, FTP TreeView, avspilling av SID og MOD, kommandoer og skript, utskrift av PNG-filer og en enkel FTP-klient.
+#### 1.0.0 – January 3, 2026
+- First version: sorting, contents and search in D64 files, remote control, volume, FTP TreeView, SID and MOD playback, commands and scripts, printing of PNG files and a simple FTP client.
 
-### Bygging
-Krever .NET 10 SDK og repoet Kolibri.net i en mappe ved siden av dette. Kolibri.net er privat, så andre må bruke den ferdige versjonen over.
+### Building
+Requires the .NET 10 SDK and the Kolibri.net repository in a folder next to this one. Kolibri.net is private, so others must use the finished version above.
 
-### Fonter
-Berkelium og Urban Renewal er laget av Kreative Software og følger med uendret, med [lisensen](Kolibri.net.C64Sorter/Kolibri.net.C64Sorter/Resources/Fonts/Kreative%20Software/FreeLicense.txt). ChicagoFLF er laget av Robin Casady og er fri. Fonter hentet fra GEOS-disker ligger ikke i repoet, fordi rettighetene er uavklart.
+### Fonts
+Berkelium and Urban Renewal are made by Kreative Software and are included unmodified, with the [license](Kolibri.net.C64Sorter/Kolibri.net.C64Sorter/Resources/Fonts/Kreative%20Software/FreeLicense.txt). ChicagoFLF is made by Robin Casady and is free. Fonts taken from GEOS disks are not in the repository, because the rights are unclear.
 
-## Flyttet til egne repoer
-- **Kolibri.Etiketter** – lag og skriv ut Lyreco-etiketter (24 per A4-ark, 70 x 37 mm): https://github.com/aostby/Kolibri.Etiketter
-- **Kolibri.Kino** – film- og seriebibliotek: https://github.com/aostby/Kolibri.Kino
+## Moved to their own repositories
+- **Kolibri.Etiketter** – make and print Lyreco labels (24 per A4 sheet, 70 x 37 mm): https://github.com/aostby/Kolibri.Etiketter
+- **Kolibri.Kino** – movie and TV series library: https://github.com/aostby/Kolibri.Kino
