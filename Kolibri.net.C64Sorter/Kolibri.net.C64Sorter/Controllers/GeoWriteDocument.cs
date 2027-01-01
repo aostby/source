@@ -143,6 +143,11 @@ namespace Kolibri.net.C64Sorter.Controllers
             norwegian ? Norwegian(Body) : Body,
             norwegian ? Norwegian(Footer) : Footer);
 
+        internal GeoWriteRtf.PrintParts ToPrint(bool norwegian) => GeoWriteRtf.CreateForPrint(
+            norwegian ? Norwegian(Header) : Header,
+            norwegian ? Norwegian(Body) : Body,
+            norwegian ? Norwegian(Footer) : Footer);
+
         /// <summary>Setter inn æøå. Reglene ser på hele teksten, så den gjøres om samlet og deles opp igjen.</summary>
         private List<Paragraph> Norwegian(List<Paragraph> paragraphs)
         {
