@@ -112,6 +112,9 @@ RUN
 - **About:** about the program, and links to those who made what the program builds on.
 
 ### Version history
+#### Next version (not released yet)
+- **Saved scripts:** "Border cycle" is now machine code that fills the border with fast color stripes. Press RUN/STOP + RESTORE to stop it.
+
 #### [3.20](https://github.com/aostby/source/releases/tag/Kolibri_C64Sorter_3.20) – January 1, 2027
 - **Saved scripts:** two new scripts under Color. "Border cycle" steps the border through all 16 colors, and "Raster bars" rolls striped color bars over it. Press RUN/STOP to stop them.
 - **Saved scripts:** "Summar paa Saetra" under Input prints a Norwegian rhyme.
